@@ -9,6 +9,22 @@ export default function Stories() {
   const [activeId, setActiveId] = useState(STORIES[0].id);
   const prefersReduced = useReducedMotion();
   const active = STORIES.find((story) => story.id === activeId) ?? STORIES[0];
+  const activeKey = active.id;
+
+  const handleTabKeyDown = (event, index) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "Home" && event.key !== "End") {
+      return;
+    }
+    event.preventDefault();
+    let nextIndex = index;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % STORIES.length;
+    if (event.key === "ArrowLeft") nextIndex = (index - 1 + STORIES.length) % STORIES.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = STORIES.length - 1;
+    const nextStory = STORIES[nextIndex];
+    setActiveId(nextStory.id);
+    document.getElementById(`tab-${nextStory.id}`)?.focus();
+  };
 
   return (
     <section
@@ -38,8 +54,8 @@ export default function Stories() {
             aria-label="Empat cerita Bukit Domba Kuring"
             className="flex flex-wrap gap-2 rounded-2xl border border-charcoal/10 bg-paper-light p-1.5 shadow-card sm:inline-flex"
           >
-            {STORIES.map((story) => {
-              const isActive = story.id === activeId;
+            {STORIES.map((story, index) => {
+              const isActive = story.id === activeKey;
               return (
                 <button
                   key={story.id}
@@ -48,6 +64,8 @@ export default function Stories() {
                   role="tab"
                   aria-selected={isActive}
                   aria-controls={`panel-${story.id}`}
+                  tabIndex={isActive ? 0 : -1}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
                   onClick={() => setActiveId(story.id)}
                   className={`relative rounded-xl px-4 py-2.5 font-heading text-sm font-bold transition-colors sm:px-5 ${
                     isActive ? "text-paper" : "text-charcoal hover:bg-charcoal/5"
@@ -78,8 +96,8 @@ export default function Stories() {
             className="overflow-hidden rounded-[2rem] border border-charcoal/10 bg-paper-light shadow-card"
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={active.id}
+                      <motion.div
+                key={activeKey}
                 initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -14 }}
@@ -127,7 +145,7 @@ export default function Stories() {
                         aria-label={`Lihat babak ${story.tabTitle}`}
                         onClick={() => setActiveId(story.id)}
                         className={`h-2 rounded-full transition-all ${
-                          story.id === active.id
+                          story.id === activeKey
                             ? "w-8 bg-brick"
                             : "w-2 bg-charcoal/20 hover:bg-charcoal/40"
                         }`}
