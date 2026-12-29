@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { LOGO_SRC, SITE_GREETING, SITE_NAME } from "../data/wisataData.js";
+import { LOGO_SRC } from "../data/wisataData.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
 
 export const PRELOADER_DURATION = 1400;
 export const PRELOADER_REDUCED_DURATION = 250;
 
 export default function Preloader({ onDone }) {
+  const { content, settings } = useSiteData();
+  const { brand } = content;
   const prefersReduced = useReducedMotion();
   const [progress, setProgress] = useState(0);
 
@@ -70,10 +73,10 @@ export default function Preloader({ onDone }) {
           transition={{ duration: 1.8, ease: "easeInOut", repeat: Infinity }}
         />
         <p className="mt-6 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {SITE_NAME}
+          {settings.siteName}
         </p>
         <p className="mt-2 font-body text-sm italic text-paper/70">
-          {SITE_GREETING}
+          {brand.greeting}
         </p>
 
         <div

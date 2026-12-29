@@ -6,7 +6,8 @@ import { useSiteData } from "../context/SiteDataContext.jsx";
 import { formatRupiah } from "../data/wisataData.js";
 
 export default function Packages({ onSelectPackage }) {
-  const { packages: PACKAGES } = useSiteData();
+  const { packages: PACKAGES, content } = useSiteData();
+  const copy = content.packages;
   const prefersReduced = useReducedMotion();
 
   return (
@@ -21,14 +22,11 @@ export default function Packages({ onSelectPackage }) {
       />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="max-w-2xl">
-          <p className="eyebrow">Paket hemat</p>
+          <p className="eyebrow">{copy.eyebrow}</p>
           <h2 id="paket-title" className="section-title mt-2">
-            Liburan seru, dompet tetap aman
+            {copy.title}
           </h2>
-          <p className="mt-4 text-charcoal-muted">
-            Pilih paket yang paling pas. Jumlah item otomatis masuk ke
-            kalkulator di bawah.
-          </p>
+          <p className="mt-4 text-charcoal-muted">{copy.description}</p>
         </Reveal>
 
         <div className="mt-9 grid gap-5 md:grid-cols-3 md:items-stretch">
@@ -46,7 +44,7 @@ export default function Packages({ onSelectPackage }) {
                 {pkg.popular && (
                   <span className="absolute -top-3 right-5 inline-flex items-center gap-1.5 rounded-full bg-turmeric px-3 py-1 font-heading text-[11px] font-extrabold uppercase tracking-wider text-charcoal shadow-card">
                     <Sparkles size={13} aria-hidden="true" />
-                    Paling laris
+                    {copy.popularLabel}
                   </span>
                 )}
 
@@ -78,7 +76,7 @@ export default function Packages({ onSelectPackage }) {
                       pkg.popular ? "text-paper/60" : "text-charcoal-muted"
                     }`}
                   >
-                    / paket
+                    {copy.unitLabel}
                   </span>
                 </div>
 
@@ -104,7 +102,7 @@ export default function Packages({ onSelectPackage }) {
                     pkg.popular ? "btn-turmeric" : "btn-primary"
                   }`}
                 >
-                  Pilih paket ini
+                  {copy.ctaLabel}
                 </TapButton>
               </motion.article>
             </Reveal>

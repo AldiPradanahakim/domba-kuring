@@ -2,8 +2,9 @@ import { Instagram, MapPin, MessageCircle } from "lucide-react";
 import TapButton from "./TapButton.jsx";
 import { useWhatsApp } from "../lib/useWhatsApp.js";
 import { useSiteData } from "../context/SiteDataContext.jsx";
-import { LOGO_SRC, NAV_LINKS, SITE_NAME } from "../data/wisataData.js";
+import { LOGO_SRC } from "../data/wisataData.js";
 import { isSafeUrl } from "../lib/security.js";
+import { resolveTokens } from "../data/siteContent.js";
 
 function TikTokIcon({ size = 18, className = "" }) {
   return (
@@ -22,7 +23,8 @@ function TikTokIcon({ size = 18, className = "" }) {
 
 export default function Footer() {
   const openWhatsApp = useWhatsApp();
-  const { settings, openHoursParts } = useSiteData();
+  const { settings, openHoursParts, content } = useSiteData();
+  const { brand, navbar, footer } = content;
   const mapsUrl = settings.googleMapsUrl;
   const instagramUrl = settings.instagramUrl;
   const tiktokUrl = settings.tiktokUrl;
@@ -57,26 +59,21 @@ export default function Footer() {
                 style={{ width: 52, height: 52 }}
               />
               <p className="font-heading text-xl font-extrabold tracking-tight">
-                Bukit Domba <span className="text-turmeric-light">Kuring</span>
+                {brand.prefix} <span className="text-turmeric-light">{brand.accent}</span>
               </p>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper/70">
-              Akhir pekan ini mau camping? Kabur ke perbukitan Sumedang,
-              rasakan tradisi Sunda dan petualangan seru dalam satu bukit.
+              {footer.description}
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
               <TapButton
                 type="button"
-                onClick={() =>
-                  openWhatsApp(
-                    "Halo Bukit Domba Kuring, saya ingin bertanya tentang kunjungan."
-                  )
-                }
+                onClick={() => openWhatsApp(footer.whatsappMessage)}
                 className="btn-turmeric !px-5 !py-2.5"
               >
                 <MessageCircle size={17} aria-hidden="true" />
-                WhatsApp
+                {footer.whatsappLabel}
               </TapButton>
               {instagramSafe && (
                 <TapButton
@@ -87,7 +84,7 @@ export default function Footer() {
                   className="btn border-2 border-paper/25 text-paper hover:border-turmeric-light hover:text-turmeric-light !px-5 !py-2.5"
                 >
                   <Instagram size={17} aria-hidden="true" />
-                  Instagram
+                  {footer.instagramLabel}
                 </TapButton>
               )}
               {tiktokSafe && (
@@ -99,7 +96,7 @@ export default function Footer() {
                   className="btn border-2 border-paper/25 text-paper hover:border-turmeric-light hover:text-turmeric-light !px-5 !py-2.5"
                 >
                   <TikTokIcon size={17} />
-                  TikTok
+                  {footer.tiktokLabel}
                 </TapButton>
               )}
             </div>
@@ -107,10 +104,10 @@ export default function Footer() {
 
           <nav aria-label="Navigasi footer">
             <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-turmeric-light">
-              Jelajahi
+              {footer.exploreTitle}
             </p>
             <ul className="mt-4 flex flex-col gap-2.5">
-              {NAV_LINKS.map((link) => (
+              {navbar.links.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
@@ -125,7 +122,7 @@ export default function Footer() {
                   href="#kalkulator"
                   className="text-sm text-paper/75 transition-colors hover:text-turmeric-light"
                 >
-                  Hitung Biaya
+                  {footer.extraLinkLabel}
                 </a>
               </li>
             </ul>
@@ -133,7 +130,7 @@ export default function Footer() {
 
           <div>
             <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-turmeric-light">
-              Kunjungi
+              {footer.visitTitle}
             </p>
             <p className="mt-4 text-sm leading-relaxed text-paper/75">
               {settings.address}
@@ -155,18 +152,51 @@ export default function Footer() {
                 className="mt-4 inline-flex items-center gap-1.5 font-heading text-sm font-bold text-turmeric-light hover:underline"
               >
                 <MapPin size={16} aria-hidden="true" />
-                Buka di Google Maps
+                {footer.mapsLabel}
               </a>
             )}
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-paper/10 pt-6 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            &copy; {new Date().getFullYear()} {SITE_NAME}. Jurnal Petualangan Sunda
-            di Tanjungkerta, Sumedang.
-          </p>
-          <p>Dibuat dengan hangat untuk para pencari kabur sejenak.</p>
+        {(footer.creditTitle ||
+          footer.creditProgram ||
+          footer.creditLecturer ||
+          footer.creditTeam) && (
+          <div className="mt-12 rounded-2xl border border-paper/10 bg-paper/5 px-5 py-4 text-xs leading-relaxed text-paper/70 sm:px-6 sm:py-5 sm:text-[13px]">
+            {footer.creditTitle && (
+              <p className="font-heading text-[13px] font-bold leading-snug text-turmeric-light sm:text-sm">
+                {footer.creditTitle}
+              </p>
+            )}
+            {footer.creditProgram && (
+              <p className="mt-2">{footer.creditProgram}</p>
+            )}
+            {footer.creditLecturer && (
+              <p className="mt-1.5">
+                {footer.creditLecturerLabel && (
+                  <span className="font-heading font-bold text-turmeric-light">
+                    {footer.creditLecturerLabel}:{" "}
+                  </span>
+                )}
+                {footer.creditLecturer}
+              </p>
+            )}
+            {footer.creditTeam && (
+              <p className="mt-1.5">
+                {footer.creditTeamLabel && (
+                  <span className="font-heading font-bold text-turmeric-light">
+                    {footer.creditTeamLabel}:{" "}
+                  </span>
+                )}
+                {footer.creditTeam}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-col gap-2 border-t border-paper/10 pt-6 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
+          <p>{resolveTokens(footer.copyrightText, settings)}</p>
+          <p>{footer.copyrightExtra}</p>
         </div>
       </div>
     </footer>

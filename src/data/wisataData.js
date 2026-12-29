@@ -378,18 +378,6 @@ export const STORIES = [
   },
 ];
 
-export const CULTURE_HIGHLIGHT = {
-  eyebrow: "Sorotan Budaya",
-  title: "Atraksi Adu Domba",
-  description:
-    "Seni ketangkasan domba khas Sunda yang turun-temurun menjadi kebanggaan warga perbukitan Tanjungkerta.",
-  note: "Jadwal atraksi menyesuaikan acara — tanya jadwal terbaru via WA.",
-  ctaLabel: "Tanya Jadwal via WhatsApp",
-  whatsappMessage:
-    "Halo Bukit Domba Kuring, saya ingin menanyakan jadwal atraksi adu domba terbaru.",
-  images: [],
-};
-
 export const BOOKING_STEPS = [
   {
     step: 1,

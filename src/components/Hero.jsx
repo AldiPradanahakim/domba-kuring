@@ -1,11 +1,9 @@
 import { useMemo, useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import TapButton from "./TapButton.jsx";
-import {
-  ACTIVITIES,
-  HERO_CONTENT,
-  HERO_IMAGE,
-} from "../data/wisataData.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
+import { HERO_IMAGE } from "../data/wisataData.js";
+import { isSafeUrl } from "../lib/security.js";
 
 function Fireflies() {
   const prefersReduced = useReducedMotion();
@@ -57,14 +55,14 @@ function Fireflies() {
   );
 }
 
-function ActivitiesMarquee() {
+function ActivitiesMarquee({ activities, siteName }) {
   const prefersReduced = useReducedMotion();
-  const items = useMemo(() => [...ACTIVITIES, ...ACTIVITIES], []);
+  const items = useMemo(() => [...activities, ...activities], [activities]);
 
   return (
     <div
       className="absolute inset-x-0 bottom-0 z-20 overflow-hidden border-y-2 border-charcoal bg-turmeric py-2.5"
-      aria-label="Aktivitas di Bukit Domba Kuring"
+      aria-label={`Aktivitas di ${siteName}`}
     >
       <div
         className={`flex w-max items-center gap-8 whitespace-nowrap ${
@@ -75,7 +73,7 @@ function ActivitiesMarquee() {
           <span
             key={`${activity}-${index}`}
             className="flex items-center gap-8 font-heading text-xs font-extrabold uppercase tracking-[0.18em] text-charcoal sm:text-sm"
-            aria-hidden={index >= ACTIVITIES.length}
+            aria-hidden={index >= activities.length}
           >
             {activity}
             <span className="text-charcoal" aria-hidden="true">
@@ -89,6 +87,13 @@ function ActivitiesMarquee() {
 }
 
 export default function Hero() {
+  const { content, settings } = useSiteData();
+  const hero = content.hero;
+  const heroImageSrc =
+    hero.imageSrc && (hero.imageSrc.startsWith("/") || isSafeUrl(hero.imageSrc))
+      ? hero.imageSrc
+      : HERO_IMAGE.src;
+  const activities = hero.activities?.length ? hero.activities : ["Camping"];
   const sectionRef = useRef(null);
   const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -121,7 +126,7 @@ export default function Hero() {
         style={{ y: backgroundY }}
       >
         <img
-          src={HERO_IMAGE.src}
+          src={heroImageSrc}
           alt=""
           className={`h-full w-full object-cover ${prefersReduced ? "" : "animate-kenburns"}`}
           fetchPriority="high"
@@ -147,22 +152,22 @@ export default function Hero() {
         >
           <p className="inline-flex items-center gap-2 rounded-full border border-turmeric/50 bg-[#07141E]/50 px-4 py-1.5 font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-turmeric-light backdrop-blur-sm sm:text-xs">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-turmeric" />
-            {HERO_CONTENT.eyebrow}
+            {hero.eyebrow}
           </p>
 
           <h1
             id="hero-title"
             className="mt-5 font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl xl:text-[4.25rem]"
           >
-            Wilujeng Sumping di{" "}
-            <span className="text-turmeric-light">Bukit Domba Kuring</span>
+            {hero.titlePrefix}{" "}
+            <span className="text-turmeric-light">{hero.titleHighlight}</span>
           </h1>
 
           <p className="mt-5 max-w-xl font-heading text-lg font-semibold leading-snug text-paper/95 sm:text-xl lg:text-2xl">
-            {HERO_CONTENT.subtitle}
+            {hero.subtitle}
           </p>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
-            {HERO_CONTENT.description}
+            {hero.description}
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -171,14 +176,14 @@ export default function Hero() {
               onClick={() => scrollTo("#kalkulator")}
               className="btn-turmeric w-full !px-7 !py-3.5 sm:w-auto"
             >
-              {HERO_CONTENT.primaryCta.label}
+              {hero.primaryCtaLabel}
             </TapButton>
             <TapButton
               type="button"
               onClick={() => scrollTo("#fasilitas")}
               className="btn w-full border-2 border-white/70 text-white hover:bg-white hover:text-charcoal sm:w-auto"
             >
-              {HERO_CONTENT.secondaryCta.label}
+              {hero.secondaryCtaLabel}
             </TapButton>
           </div>
         </motion.div>
@@ -186,12 +191,12 @@ export default function Hero() {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 hidden justify-center sm:flex">
         <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.3em] text-paper/50">
-          Gulir untuk menjelajah
+          {hero.scrollHint}
         </span>
       </div>
 
-      <ActivitiesMarquee />
-      <span className="sr-only">{HERO_IMAGE.alt}</span>
+      <ActivitiesMarquee activities={activities} siteName={settings.siteName} />
+      <span className="sr-only">{hero.imageAlt}</span>
     </section>
   );
 }

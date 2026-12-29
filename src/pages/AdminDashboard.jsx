@@ -1,27 +1,70 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Building2, ExternalLink, FileText, LayoutDashboard, LogOut, Package, Settings } from "lucide-react";
+import {
+  Building2,
+  ExternalLink,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  Pencil,
+  Search,
+  Settings,
+  X,
+} from "lucide-react";
 import TapButton from "../components/TapButton.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAdminData } from "../admin/useAdminData.js";
+import ContentTab from "../admin/tabs/ContentTab.jsx";
 import SettingsTab from "../admin/tabs/SettingsTab.jsx";
 import FacilitiesTab from "../admin/tabs/FacilitiesTab.jsx";
 import StoriesTab from "../admin/tabs/StoriesTab.jsx";
 import PackagesTab from "../admin/tabs/PackagesTab.jsx";
 import { LOGO_SRC, SITE_NAME } from "../data/wisataData.js";
+import { mergeContent } from "../data/siteContent.js";
+import { buildAdminSearchResults } from "../lib/adminSearch.js";
 
 const TABS = [
+  { id: "content", label: "Konten Landing Page", Icon: Pencil },
   { id: "settings", label: "Pengaturan Umum", Icon: Settings },
   { id: "facilities", label: "Fasilitas & Harga", Icon: Building2 },
   { id: "stories", label: "Cerita", Icon: FileText },
   { id: "packages", label: "Paket", Icon: Package },
 ];
 
+const MAX_VISIBLE_RESULTS = 30;
+
 export default function AdminDashboard() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("settings");
-  const { loading, error, settings, facilities, stories, packages, reload } = useAdminData();
+  const [activeTab, setActiveTab] = useState("content");
+  const [contentSection, setContentSection] = useState("brand");
+  const [search, setSearch] = useState("");
+  const {
+    loading,
+    error,
+    settings,
+    facilities,
+    stories,
+    packages,
+    content: storedContent,
+    reload,
+  } = useAdminData();
+
+  const content = useMemo(() => mergeContent(storedContent), [storedContent]);
+
+  const searchResults = useMemo(
+    () =>
+      buildAdminSearchResults({
+        query: search,
+        settings,
+        facilities,
+        stories,
+        packages,
+        content,
+      }),
+    [search, settings, facilities, stories, packages, content]
+  );
 
   useEffect(() => {
     document.title = `Admin — ${SITE_NAME}`;
@@ -34,6 +77,14 @@ export default function AdminDashboard() {
     await signOut();
     navigate("/admin/login", { replace: true });
   };
+
+  const handleResultClick = (result) => {
+    setActiveTab(result.tab);
+    if (result.sectionId) setContentSection(result.sectionId);
+    setSearch("");
+  };
+
+  const trimmedSearch = search.trim();
 
   return (
     <div className="min-h-screen bg-paper paper-texture">
@@ -89,6 +140,84 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        <div className="relative mt-6">
+          <Search
+            size={17}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-charcoal-muted"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari konten landing page, fasilitas, cerita, paket, atau pengaturan..."
+            aria-label="Cari di dashboard admin"
+            className="w-full rounded-2xl border-2 border-charcoal/15 bg-paper-light py-3 pl-11 pr-11 text-sm shadow-card outline-none transition-colors placeholder:text-charcoal-muted focus:border-leaf"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Hapus pencarian"
+              className="absolute right-3 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-charcoal-muted transition-colors hover:bg-charcoal/10 hover:text-charcoal"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {trimmedSearch && (
+          <div className="mt-2 overflow-hidden rounded-2xl border border-charcoal/10 bg-paper-light shadow-card">
+            <div className="flex items-center justify-between gap-2 border-b border-charcoal/10 px-4 py-2.5 text-xs font-semibold text-charcoal-muted">
+              <span>
+                {searchResults.length > 0
+                  ? `${searchResults.length} hasil untuk “${trimmedSearch}”`
+                  : `Tidak ada hasil untuk “${trimmedSearch}”`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="font-heading text-xs font-bold text-leaf hover:underline"
+              >
+                Tutup
+              </button>
+            </div>
+            {searchResults.length > 0 && (
+              <ul className="max-h-80 divide-y divide-charcoal/5 overflow-y-auto">
+                {searchResults.slice(0, MAX_VISIBLE_RESULTS).map((result) => (
+                  <li key={result.id}>
+                    <button
+                      type="button"
+                      onClick={() => handleResultClick(result)}
+                      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-paper"
+                    >
+                      <span className="mt-0.5 shrink-0 rounded-full bg-charcoal/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-charcoal-muted">
+                        {result.group}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block break-words font-heading text-sm font-bold text-charcoal">
+                          {result.title}
+                        </span>
+                        {result.snippet && (
+                          <span className="mt-0.5 block break-words text-xs leading-relaxed text-charcoal-muted">
+                            {result.snippet}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {searchResults.length > MAX_VISIBLE_RESULTS && (
+              <p className="border-t border-charcoal/10 px-4 py-2 text-xs text-charcoal-muted">
+                Menampilkan {MAX_VISIBLE_RESULTS} dari {searchResults.length} hasil. Perjelas
+                kata kunci untuk mempersempit pencarian.
+              </p>
+            )}
+          </div>
+        )}
+
         <div
           role="tablist"
           aria-label="Menu pengelolaan"
@@ -142,6 +271,15 @@ export default function AdminDashboard() {
             </div>
           ) : (
             <>
+              {activeTab === "content" && (
+                <ContentTab
+                  settings={settings}
+                  content={content}
+                  section={contentSection}
+                  onSectionChange={setContentSection}
+                  onSaved={reload}
+                />
+              )}
               {activeTab === "settings" && <SettingsTab settings={settings} onSaved={reload} />}
               {activeTab === "facilities" && (
                 <FacilitiesTab facilities={facilities} onReload={reload} />

@@ -1,5 +1,4 @@
 import {
-  CALCULATOR_ITEMS,
   FACILITIES,
   GOOGLE_MAPS_URL,
   INSTAGRAM_URL,
@@ -13,6 +12,8 @@ import {
   WHATSAPP_NUMBER,
 } from "./wisataData.js";
 import { isSafeUrl } from "../lib/security.js";
+import { getCalculatorCopy, mergeContent } from "./siteContent.js";
+import { loadSiteContent } from "./contentStore.js";
 
 export const FALLBACK_SETTINGS = {
   siteName: SITE_NAME,
@@ -26,6 +27,7 @@ export const FALLBACK_SETTINGS = {
 
 export const FALLBACK_DATA = {
   settings: FALLBACK_SETTINGS,
+  content: mergeContent(),
   facilities: [...FACILITIES].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
   stories: [...STORIES].sort((a, b) => a.step - b.step),
   packages: PACKAGES,
@@ -48,11 +50,6 @@ const findStaticPackage = (name) =>
 
 const findStaticStoryByStep = (step) =>
   STORIES.find((item) => item.step === Number(step));
-
-const calculatorLabels = CALCULATOR_ITEMS.reduce((acc, item) => {
-  acc[item.key] = item;
-  return acc;
-}, {});
 
 function normalizeFacility(row) {
   const staticMatch = findStaticFacility(row.name);
@@ -97,7 +94,7 @@ function normalizeStory(row) {
   };
 }
 
-function normalizePackage(row) {
+function normalizePackage(row, calculatorLabels) {
   const staticMatch = findStaticPackage(row.name);
   const raw = row.items_json;
   let calculator = {};
@@ -149,6 +146,9 @@ export function normalizeRemoteData({ settingsRow, facilityRows, storyRows, pack
       }
     : FALLBACK_SETTINGS;
 
+  const content = mergeContent(settingsRow?.content);
+  const calculatorLabels = getCalculatorCopy(content);
+
   const facilities =
     Array.isArray(facilityRows) && facilityRows.length > 0
       ? facilityRows
@@ -165,11 +165,11 @@ export function normalizeRemoteData({ settingsRow, facilityRows, storyRows, pack
   const packages =
     Array.isArray(packageRows) && packageRows.length > 0
       ? packageRows
-          .map(normalizePackage)
+          .map((row) => normalizePackage(row, calculatorLabels))
           .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
       : FALLBACK_DATA.packages;
 
-  return { settings, facilities, stories, packages };
+  return { settings, content, facilities, stories, packages };
 }
 
 const withTimeout = (promise, ms = 6000) =>
@@ -197,8 +197,15 @@ export async function fetchSiteData(supabase) {
       return FALLBACK_DATA;
     }
 
+    const rawSettings = settingsRes.error ? null : settingsRes.data;
+    let settingsRow = rawSettings;
+    if (rawSettings) {
+      const loaded = await loadSiteContent(supabase, rawSettings);
+      settingsRow = { ...rawSettings, content: loaded.content };
+    }
+
     return normalizeRemoteData({
-      settingsRow: settingsRes.error ? null : settingsRes.data,
+      settingsRow,
       facilityRows: facilitiesRes.error ? [] : facilitiesRes.data,
       storyRows: storiesRes.error ? [] : storiesRes.data,
       packageRows: packagesRes.error ? [] : packagesRes.data,

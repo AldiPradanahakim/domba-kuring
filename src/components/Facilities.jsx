@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check, Search, X } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import FacilityModal from "./FacilityModal.jsx";
 import PhotoPlaceholder from "./PhotoPlaceholder.jsx";
@@ -13,7 +13,7 @@ function priceLabel(facility) {
     : facility.priceLabel;
 }
 
-function FacilityCard({ facility, onOpen }) {
+function FacilityCard({ facility, onOpen, detailLabel, photoLabel }) {
   const cover = facility.images?.[0];
 
   return (
@@ -40,7 +40,7 @@ function FacilityCard({ facility, onOpen }) {
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           ) : (
-            <PhotoPlaceholder className="h-full w-full" />
+            <PhotoPlaceholder className="h-full w-full" label={photoLabel} />
           )}
           <span className="absolute right-3 top-3 rounded-full bg-paper/90 px-2.5 py-1 font-heading text-[10px] font-bold uppercase tracking-wider text-charcoal shadow-sm">
             {facility.category}
@@ -75,7 +75,7 @@ function FacilityCard({ facility, onOpen }) {
             onClick={() => onOpen(facility)}
             className="inline-flex items-center gap-1.5 self-start rounded-full border-2 border-charcoal/80 px-4 py-1.5 font-heading text-xs font-bold text-charcoal transition-colors hover:bg-charcoal hover:text-paper"
           >
-            Lihat Detail
+            {detailLabel}
             <ArrowUpRight size={14} aria-hidden="true" />
           </button>
         </div>
@@ -85,16 +85,25 @@ function FacilityCard({ facility, onOpen }) {
 }
 
 export default function Facilities() {
-  const { facilities: FACILITIES } = useSiteData();
+  const { facilities: FACILITIES, content } = useSiteData();
+  const copy = content.facilities;
   const [category, setCategory] = useState(CATEGORIES[0]);
+  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const prefersReduced = useReducedMotion();
+  const trimmedQuery = query.trim();
 
   const visible = useMemo(() => {
     const sorted = [...FACILITIES].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-    if (category === "Semua") return sorted;
-    return sorted.filter((item) => item.category === category);
-  }, [category, FACILITIES]);
+    const term = query.trim().toLowerCase();
+    return sorted.filter((item) => {
+      if (category !== "Semua" && item.category !== category) return false;
+      if (!term) return true;
+      return [item.name, item.category, item.description, item.priceLabel].some(
+        (value) => String(value ?? "").toLowerCase().includes(term)
+      );
+    });
+  }, [category, FACILITIES, query]);
 
   return (
     <section
@@ -104,22 +113,20 @@ export default function Facilities() {
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="max-w-2xl">
-          <p className="eyebrow">Katalog fasilitas</p>
+          <p className="eyebrow">{copy.eyebrow}</p>
           <h2 id="fasilitas-title" className="section-title mt-2">
-            Pilih keseruanmu
+            {copy.title}
           </h2>
-          <p className="mt-4 text-charcoal-muted">
-            Dari camping dan ATV sampai gazebo untuk bersantai — semua harga
-            jujur, tanpa kejutan.
-          </p>
+          <p className="mt-4 text-charcoal-muted">{copy.description}</p>
         </Reveal>
 
         <Reveal delay={0.08} className="mt-7">
-          <div
-            role="tablist"
-            aria-label="Filter kategori fasilitas"
-            className="flex flex-wrap gap-1.5 rounded-2xl border border-charcoal/10 bg-paper-light p-1.5 shadow-card sm:inline-flex"
-          >
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              role="tablist"
+              aria-label="Filter kategori fasilitas"
+              className="flex flex-wrap gap-1.5 rounded-2xl border border-charcoal/10 bg-paper-light p-1.5 shadow-card sm:inline-flex"
+            >
             {CATEGORIES.map((item) => {
               const isActive = category === item;
               return (
@@ -147,8 +154,41 @@ export default function Facilities() {
                 </button>
               );
             })}
+            </div>
+
+            <div className="relative w-full lg:max-w-sm">
+              <Search
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-charcoal-muted"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={copy.searchPlaceholder}
+                aria-label="Cari fasilitas"
+                className="w-full rounded-full border-2 border-charcoal/10 bg-paper-light py-2.5 pl-10 pr-10 text-sm shadow-card outline-none transition-colors placeholder:text-charcoal-muted focus:border-leaf"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Hapus pencarian fasilitas"
+                  className="absolute right-3 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-charcoal-muted transition-colors hover:bg-charcoal/10 hover:text-charcoal"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
         </Reveal>
+
+        {trimmedQuery && (
+          <p role="status" className="mt-5 text-sm text-charcoal-muted">
+            {visible.length} fasilitas ditemukan untuk &ldquo;{trimmedQuery}&rdquo;.
+          </p>
+        )}
 
         <motion.div
           layout
@@ -160,6 +200,8 @@ export default function Facilities() {
                 key={facility.id}
                 facility={facility}
                 onOpen={setSelected}
+                detailLabel={copy.detailLabel}
+                photoLabel={content.facilityModal.photoLabel}
               />
             ))}
           </AnimatePresence>
@@ -167,7 +209,7 @@ export default function Facilities() {
 
         {visible.length === 0 && (
           <p className="mt-10 rounded-2xl bg-paper-light p-6 text-center text-charcoal-muted">
-            Belum ada fasilitas di kategori ini.
+            {trimmedQuery ? copy.emptySearchText : copy.emptyCategoryText}
           </p>
         )}
       </div>

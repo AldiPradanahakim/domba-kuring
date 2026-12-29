@@ -5,11 +5,14 @@ import ModalPortal from "./ModalPortal.jsx";
 import PhotoPlaceholder from "./PhotoPlaceholder.jsx";
 import TapButton from "./TapButton.jsx";
 import { useWhatsApp } from "../lib/useWhatsApp.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
 import { formatRupiah, sanitizeText } from "../data/wisataData.js";
 
 const SWIPE_THRESHOLD = 48;
 
 export default function FacilityModal({ facility, onClose }) {
+  const { content, settings } = useSiteData();
+  const copy = content.facilityModal;
   const imageCount = facility?.images?.length ?? 0;
   const [index, setIndex] = useState(0);
   const [dragStartX, setDragStartX] = useState(null);
@@ -69,7 +72,7 @@ export default function FacilityModal({ facility, onClose }) {
 
   const handleWhatsApp = () => {
     const safeName = sanitizeText(facility.name, 60);
-    const message = `Halo Bukit Domba Kuring, saya ingin bertanya tentang ${safeName}${
+    const message = `Halo ${settings.siteName}, saya ingin bertanya tentang ${safeName}${
       facility.price != null
         ? ` (${formatRupiah(facility.price)} ${sanitizeText(facility.priceLabel, 40)})`
         : ` (${sanitizeText(facility.priceLabel, 40)})`
@@ -156,7 +159,10 @@ export default function FacilityModal({ facility, onClose }) {
                         />
                       </AnimatePresence>
                     ) : (
-                      <PhotoPlaceholder className="aspect-[16/10] w-full sm:aspect-[16/9]" />
+                      <PhotoPlaceholder
+                        className="aspect-[16/10] w-full sm:aspect-[16/9]"
+                        label={copy.photoLabel}
+                      />
                     )}
                   </div>
 
@@ -249,10 +255,10 @@ export default function FacilityModal({ facility, onClose }) {
                     className="btn-primary w-full sm:w-auto"
                   >
                     <MessageCircle size={18} aria-hidden="true" />
-                    Pesan / Tanya via WhatsApp
+                    {copy.orderLabel}
                   </TapButton>
                   <TapButton type="button" onClick={onClose} className="btn-outline w-full sm:w-auto">
-                    Tutup
+                    {copy.closeLabel}
                   </TapButton>
                 </div>
               </div>

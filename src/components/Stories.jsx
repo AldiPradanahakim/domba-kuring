@@ -6,7 +6,8 @@ import PhotoPlaceholder from "./PhotoPlaceholder.jsx";
 import { useSiteData } from "../context/SiteDataContext.jsx";
 
 export default function Stories() {
-  const { stories: STORIES } = useSiteData();
+  const { stories: STORIES, content } = useSiteData();
+  const copy = content.stories;
   const [activeId, setActiveId] = useState(STORIES[0].id);
   const prefersReduced = useReducedMotion();
   const active = STORIES.find((story) => story.id === activeId) ?? STORIES[0];
@@ -39,14 +40,11 @@ export default function Stories() {
       />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="max-w-2xl">
-          <p className="eyebrow !text-turmeric-light">Babak demi babak</p>
+          <p className="eyebrow !text-turmeric-light">{copy.eyebrow}</p>
           <h2 id="cerita-title" className="section-title mt-2">
-            Satu Bukit, Empat Cerita
+            {copy.title}
           </h2>
-          <p className="mt-4 text-paper/75">
-            Empat suasana dalam satu kunjungan. Pilih babak yang ingin kamu
-            bayangkan lebih dulu.
-          </p>
+          <p className="mt-4 text-paper/75">{copy.description}</p>
         </Reveal>
 
         <Reveal delay={0.1} className="mt-8">
@@ -120,7 +118,10 @@ export default function Stories() {
                         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                       />
                     ) : (
-                      <PhotoPlaceholder className="aspect-[4/3] w-full" />
+                      <PhotoPlaceholder
+                        className="aspect-[4/3] w-full"
+                        label={content.facilityModal.photoLabel}
+                      />
                     )}
                     <span className="absolute bottom-4 left-4 rounded-full bg-turmeric px-3.5 py-1.5 font-heading text-xs font-extrabold text-charcoal">
                       Babak {active.step} / {STORIES.length}
@@ -158,7 +159,7 @@ export default function Stories() {
                     href="#fasilitas"
                     className="mt-7 inline-flex items-center gap-1.5 font-heading text-sm font-bold text-turmeric-light hover:underline"
                   >
-                    Lihat fasilitas terkait
+                    {copy.ctaLabel}
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 </div>

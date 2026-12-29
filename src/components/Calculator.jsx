@@ -19,7 +19,8 @@ const emptyQuantities = (items) =>
   }, {});
 
 export default function Calculator({ preset, presetToken }) {
-  const { calculatorItems: CALCULATOR_ITEMS } = useSiteData();
+  const { calculatorItems: CALCULATOR_ITEMS, content } = useSiteData();
+  const copy = content.calculator;
   const [quantities, setQuantities] = useState(() => emptyQuantities(CALCULATOR_ITEMS));
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
@@ -87,14 +88,11 @@ export default function Calculator({ preset, presetToken }) {
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="max-w-2xl">
-          <p className="eyebrow">Kalkulator biaya</p>
+          <p className="eyebrow">{copy.eyebrow}</p>
           <h2 id="kalkulator-title" className="section-title mt-2">
-            Hitung biaya liburanmu
+            {copy.title}
           </h2>
-          <p className="mt-4 text-charcoal-muted">
-            Atur jumlah item di bawah, lalu kirim rincian otomatis lewat
-            WhatsApp. Estimasi ini belum termasuk Villa dan Jeep.
-          </p>
+          <p className="mt-4 text-charcoal-muted">{copy.description}</p>
         </Reveal>
 
         <div className="mt-9 grid items-start gap-6 lg:grid-cols-[1.45fr_0.9fr]">
@@ -155,7 +153,7 @@ export default function Calculator({ preset, presetToken }) {
                 <label className="block">
                   <span className="flex items-center gap-1.5 font-heading text-xs font-bold uppercase tracking-wider text-charcoal-muted">
                     <User size={14} aria-hidden="true" />
-                    Nama pengunjung <span className="font-body normal-case tracking-normal text-charcoal/50">(opsional)</span>
+                    {copy.nameLabel} <span className="font-body normal-case tracking-normal text-charcoal/50">(opsional)</span>
                   </span>
                   <input
                     type="text"
@@ -163,14 +161,14 @@ export default function Calculator({ preset, presetToken }) {
                     onChange={(event) => setName(event.target.value.slice(0, 60))}
                     maxLength={60}
                     autoComplete="name"
-                    placeholder="Contoh: Asep"
+                    placeholder={copy.namePlaceholder}
                     className="mt-2 w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-2.5 text-sm outline-none transition-colors focus:border-leaf"
                   />
                 </label>
                 <label className="block">
                   <span className="flex items-center gap-1.5 font-heading text-xs font-bold uppercase tracking-wider text-charcoal-muted">
                     <CalendarDays size={14} aria-hidden="true" />
-                    Rencana datang <span className="font-body normal-case tracking-normal text-charcoal/50">(opsional)</span>
+                    {copy.dateLabel} <span className="font-body normal-case tracking-normal text-charcoal/50">(opsional)</span>
                   </span>
                   <input
                     type="date"
@@ -197,7 +195,7 @@ export default function Calculator({ preset, presetToken }) {
               <div className="flex items-center justify-between gap-3">
                 <h3 className="flex items-center gap-2 font-heading text-lg font-extrabold">
                   <ReceiptText size={20} aria-hidden="true" className="text-turmeric-light" />
-                  Rincian pesanan
+                  {copy.summaryTitle}
                 </h3>
                 {totalQty > 0 && (
                   <button
@@ -214,8 +212,7 @@ export default function Calculator({ preset, presetToken }) {
               <div className="mt-4 min-h-[7.5rem] rounded-2xl bg-paper/5 p-4">
                 {selectedItems.length === 0 ? (
                   <p className="text-sm leading-relaxed text-paper/60">
-                    Belum ada item dipilih. Tekan tombol <span className="font-semibold text-turmeric-light">+</span> pada
-                    daftar atau pilih paket di atas.
+                    {copy.emptyText}
                   </p>
                 ) : (
                   <ul className="flex flex-col gap-2">
@@ -237,7 +234,7 @@ export default function Calculator({ preset, presetToken }) {
               <div className="mt-5 flex items-end justify-between gap-3 border-t border-dashed border-paper/25 pt-4">
                 <div>
                   <p className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-turmeric-light/80">
-                    Estimasi total
+                    {copy.totalLabel}
                   </p>
                   <p className="font-heading text-3xl font-extrabold tracking-tight text-turmeric-light sm:text-4xl">
                     {formatRupiah(total)}
@@ -254,10 +251,10 @@ export default function Calculator({ preset, presetToken }) {
                 className="btn-turmeric mt-5 w-full"
               >
                 <MessageCircle size={18} aria-hidden="true" />
-                Kirim Pesanan ke WhatsApp
+                {copy.sendLabel}
               </TapButton>
               <p className="mt-3 text-center text-[11px] leading-relaxed text-paper/55">
-                Pesanan diteruskan ke pengelola untuk konfirmasi ketersediaan.
+                {copy.note}
               </p>
             </motion.aside>
           </Reveal>

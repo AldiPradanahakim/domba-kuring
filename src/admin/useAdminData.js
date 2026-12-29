@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseConfig } from "../lib/supabaseConfig.js";
+import { loadSiteContent } from "../data/contentStore.js";
+import { mergeContent } from "../data/siteContent.js";
 
 const initialState = {
   loading: true,
@@ -8,6 +10,8 @@ const initialState = {
   facilities: [],
   stories: [],
   packages: [],
+  content: mergeContent(),
+  contentSource: "default",
 };
 
 export function useAdminData() {
@@ -46,6 +50,8 @@ export function useAdminData() {
         return;
       }
 
+      const loadedContent = await loadSiteContent(supabase, settingsRes.data);
+
       setState({
         loading: false,
         error: "",
@@ -53,6 +59,8 @@ export function useAdminData() {
         facilities: facilitiesRes.data ?? [],
         stories: storiesRes.data ?? [],
         packages: packagesRes.data ?? [],
+        content: loadedContent.content,
+        contentSource: loadedContent.source,
       });
     } catch (error) {
       setState((current) => ({

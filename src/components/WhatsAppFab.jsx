@@ -1,20 +1,18 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 import { useWhatsApp } from "../lib/useWhatsApp.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
 
 export default function WhatsAppFab() {
+  const { content, settings } = useSiteData();
   const prefersReduced = useReducedMotion();
   const openWhatsApp = useWhatsApp();
 
   return (
     <motion.button
       type="button"
-      onClick={() =>
-        openWhatsApp(
-          "Halo Bukit Domba Kuring, saya ingin bertanya tentang kunjungan."
-        )
-      }
-      aria-label="Hubungi Bukit Domba Kuring via WhatsApp"
+      onClick={() => openWhatsApp(content.fab.message)}
+      aria-label={`Hubungi ${settings.siteName} via WhatsApp`}
       initial={{ opacity: 0, scale: 0.8, y: 16 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ delay: 0.5, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -40,7 +38,9 @@ export default function WhatsAppFab() {
       )}
       <span className="relative z-10 inline-flex items-center gap-2">
         <MessageCircle size={24} aria-hidden="true" />
-        <span className="hidden font-heading text-sm font-bold lg:inline">Chat WhatsApp</span>
+        <span className="hidden font-heading text-sm font-bold lg:inline">
+          {content.fab.label}
+        </span>
       </span>
     </motion.button>
   );

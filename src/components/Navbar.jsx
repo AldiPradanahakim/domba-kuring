@@ -3,11 +3,15 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import TapButton from "./TapButton.jsx";
 import { useWhatsApp } from "../lib/useWhatsApp.js";
-import { LOGO_SRC, NAV_LINKS, SITE_NAME } from "../data/wisataData.js";
+import { LOGO_SRC } from "../data/wisataData.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
 
 const MENU_ID = "mobile-nav-menu";
 
 export default function Navbar() {
+  const { content, settings } = useSiteData();
+  const { brand, navbar } = content;
+  const navLinks = navbar.links;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const prefersReduced = useReducedMotion();
@@ -31,9 +35,7 @@ export default function Navbar() {
 
   const handleWhatsApp = () => {
     setOpen(false);
-    openWhatsApp(
-      "Halo Bukit Domba Kuring, saya ingin bertanya tentang kunjungan ke Bukit Domba Kuring."
-    );
+    openWhatsApp(navbar.whatsappMessage);
   };
 
   return (
@@ -51,7 +53,7 @@ export default function Navbar() {
         <a
           href="#beranda"
           className="flex shrink-0 items-center gap-2.5"
-          aria-label={`${SITE_NAME} — kembali ke atas`}
+          aria-label={`${settings.siteName} — kembali ke atas`}
           onClick={() => setOpen(false)}
         >
           <img
@@ -63,12 +65,12 @@ export default function Navbar() {
             className="h-11 w-11 object-contain"
           />
           <span className="font-heading text-base font-extrabold leading-tight tracking-tight sm:text-lg">
-            Bukit Domba <span className="text-leaf">Kuring</span>
+            {brand.prefix} <span className="text-leaf">{brand.accent}</span>
           </span>
         </a>
 
         <ul className="hidden items-center gap-1 lg:flex">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
@@ -86,7 +88,7 @@ export default function Navbar() {
             onClick={handleWhatsApp}
             className="btn-primary hidden !px-5 !py-2.5 sm:inline-flex"
           >
-            Pesan via WA
+            {navbar.ctaLabel}
           </TapButton>
           <button
             type="button"
@@ -112,7 +114,7 @@ export default function Navbar() {
             className="overflow-hidden border-t border-paper-dark bg-paper-light lg:hidden"
           >
             <ul className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
-              {NAV_LINKS.map((link) => (
+              {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
@@ -129,7 +131,7 @@ export default function Navbar() {
                   onClick={handleWhatsApp}
                   className="btn-primary w-full"
                 >
-                  Pesan via WA
+                  {navbar.ctaLabel}
                 </TapButton>
               </li>
             </ul>

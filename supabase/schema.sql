@@ -14,8 +14,13 @@ create table if not exists public.site_settings (
   google_maps_url text not null default 'https://www.google.com/maps/place/Bukit+Domba+Kuring/@-6.7515808,107.9208054,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhDmZhNsGuctyzXqnxcpc0gk!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FALf8eb63lJXLa2nO2ms4cNAZwfupZGFn6OGm0zD5ZDhVAXhqYYzAjqi6Yc1HywPPoIjZLhYCqdtlpFvkRnNM7uJ3RSpiao-RkoGDZfvxem8TN2c4gRwmp7WOGGbaVs387sGGLJskjVq-5H5CD2I%3Dw203-h152-k-no!7i4000!8i3000!4m9!3m8!1s0x2e69292fc1cab177:0xabf656c68f35cd46!8m2!3d-6.7515808!4d107.9208054!10e5!14m1!1BCgIgAQ!16s%2Fg%2F11vjb0rj8c?hl=id&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D',
   instagram_url text not null default 'https://www.instagram.com/bukitdombakuring',
   tiktok_url text not null default 'https://www.tiktok.com/@bukitdombakuring?_r=1&_t=ZS-9CcutnJ1hpu',
+  content jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+-- 1b. Migrasi untuk database yang sudah ada: kolom konten landing page
+alter table public.site_settings
+  add column if not exists content jsonb not null default '{}'::jsonb;
 
 -- 2. Tabel Fasilitas & Harga
 create table if not exists public.facilities (

@@ -12,18 +12,26 @@ import {
   fetchSiteData,
 } from "../data/dataService.js";
 import { CALCULATOR_ITEMS, SITE_OPEN_HOURS } from "../data/wisataData.js";
+import { DEFAULT_CONTENT, getCalculatorCopy } from "../data/siteContent.js";
 
 const SiteDataContext = createContext(null);
 
-const buildCalculatorItems = (facilities) => {
+const buildCalculatorItems = (facilities, content) => {
   const byKey = new Map(
     facilities
       .filter((item) => item.calculatorKey && item.price != null)
       .map((item) => [item.calculatorKey, item])
   );
+  const copy = getCalculatorCopy(content);
   return CALCULATOR_ITEMS.map((item) => {
     const remote = byKey.get(item.key);
-    return remote ? { ...item, price: remote.price } : item;
+    const text = copy[item.key] ?? item;
+    return {
+      ...item,
+      label: text.label,
+      unit: text.unit,
+      price: remote ? remote.price : item.price,
+    };
   });
 };
 
@@ -62,6 +70,7 @@ export function SiteDataProvider({ children }) {
 
   const value = useMemo(() => {
     const settings = data.settings ?? FALLBACK_SETTINGS;
+    const content = data.content ?? DEFAULT_CONTENT;
     const hasOpenHoursDetail = /camping/i.test(settings.openHours ?? "");
     const openHoursParts = hasOpenHoursDetail
       ? null
@@ -73,11 +82,13 @@ export function SiteDataProvider({ children }) {
     return {
       data,
       settings,
+      content,
       facilities: data.facilities ?? FALLBACK_DATA.facilities,
       stories: data.stories ?? FALLBACK_DATA.stories,
       packages: data.packages ?? FALLBACK_DATA.packages,
       calculatorItems: buildCalculatorItems(
-        data.facilities ?? FALLBACK_DATA.facilities
+        data.facilities ?? FALLBACK_DATA.facilities,
+        content
       ),
       openHoursParts,
       loading,

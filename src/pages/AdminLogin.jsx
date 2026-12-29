@@ -87,7 +87,7 @@ export default function AdminLogin() {
           </div>
 
           <p className="mt-4 break-words text-sm leading-relaxed text-charcoal-muted">
-            Masuk untuk mengubah harga, fasilitas, cerita, dan paket {SITE_NAME}.
+            Masuk untuk mengubah konten landing page, harga, fasilitas, cerita, dan paket {SITE_NAME}.
           </p>
 
           {!configured && (

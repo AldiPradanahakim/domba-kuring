@@ -2,16 +2,17 @@ import { MapPin, Clock, Navigation } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import TapButton from "./TapButton.jsx";
 import { useSiteData } from "../context/SiteDataContext.jsx";
-import { BOOKING_STEPS } from "../data/wisataData.js";
 import { isSafeUrl } from "../lib/security.js";
 
 export default function Location() {
-  const { settings, openHoursParts } = useSiteData();
+  const { settings, openHoursParts, content } = useSiteData();
+  const copy = content.location;
   const mapsUrl = settings.googleMapsUrl;
   const hoursMain = openHoursParts?.main ?? settings.openHours;
   const hoursNote = openHoursParts?.note;
-  const mapSrc =
-    "https://maps.google.com/maps?q=Bukit%20Domba%20Kuring%20Tanjungkerta%20Sumedang&t=&z=15&ie=UTF8&iwloc=&output=embed";
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(
+    copy.mapQuery || "Bukit Domba Kuring Tanjungkerta Sumedang"
+  )}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   return (
     <section
       id="lokasi"
@@ -24,21 +25,19 @@ export default function Location() {
       />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="max-w-2xl">
-          <p className="eyebrow">Rencana kunjungan</p>
+          <p className="eyebrow">{copy.eyebrow}</p>
           <h2 id="lokasi-title" className="section-title mt-2">
-            Booking cuma 3 langkah
+            {copy.title}
           </h2>
-          <p className="mt-4 text-charcoal-muted">
-            Gampang, tanpa aplikasi tambahan. Tinggal pilih, chat, lalu datang.
-          </p>
+          <p className="mt-4 text-charcoal-muted">{copy.description}</p>
         </Reveal>
 
         <ol className="mt-8 grid gap-4 sm:grid-cols-3">
-          {BOOKING_STEPS.map((step, index) => (
-            <Reveal key={step.step} delay={index * 0.08} as="li">
+          {copy.steps.map((step, index) => (
+            <Reveal key={index} delay={index * 0.08} as="li">
               <div className="h-full rounded-[1.5rem] border border-charcoal/10 bg-paper-light p-6 shadow-card">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-turmeric font-heading text-base font-extrabold text-charcoal">
-                  {step.step}
+                  {index + 1}
                 </span>
                 <h3 className="mt-4 font-heading text-xl font-extrabold leading-tight">
                   {step.title}
@@ -53,8 +52,8 @@ export default function Location() {
 
         <div className="mt-16 grid items-center gap-10 lg:grid-cols-[1fr_1fr]">
           <Reveal>
-            <p className="eyebrow">Lokasi</p>
-            <h2 className="section-title mt-2">Cara ke sini</h2>
+            <p className="eyebrow">{copy.mapEyebrow}</p>
+            <h2 className="section-title mt-2">{copy.mapTitle}</h2>
 
             <div className="mt-6 flex items-start gap-3">
               <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf/15 text-leaf">
@@ -62,7 +61,7 @@ export default function Location() {
               </span>
               <div>
                 <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-charcoal-muted">
-                  Alamat
+                  {copy.addressLabel}
                 </p>
                 <p className="mt-1 max-w-md text-base font-medium leading-relaxed">
                   {settings.address}
@@ -76,7 +75,7 @@ export default function Location() {
               </span>
               <div>
                 <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-charcoal-muted">
-                  Jam buka
+                  {copy.hoursLabel}
                 </p>
                 <p className="mt-1 text-base font-medium leading-relaxed">
                   {hoursMain}
@@ -98,7 +97,7 @@ export default function Location() {
                 className="btn-primary mt-7"
               >
                 <Navigation size={18} aria-hidden="true" />
-                Buka di Google Maps
+                {copy.mapsCtaLabel}
               </TapButton>
             )}
           </Reveal>
@@ -118,7 +117,7 @@ export default function Location() {
               <div className="absolute -bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-charcoal px-4 py-3 text-paper shadow-lift sm:left-6 sm:right-auto sm:gap-5">
                 <span className="flex items-center gap-2 font-heading text-sm font-bold">
                   <MapPin size={16} aria-hidden="true" className="text-turmeric-light" />
-                  Tanjungkerta, Sumedang
+                  {copy.mapBadge}
                 </span>
                 <span className="hidden font-heading text-xs font-semibold text-paper/60 sm:inline">
                   {hoursMain}

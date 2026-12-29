@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useConfirm } from "../../context/ConfirmContext.jsx";
 import { supabaseConfig } from "../../lib/supabaseConfig.js";
 import { formatZodErrors, facilitySchema, parsePriceInput } from "../../lib/validation.js";
@@ -35,6 +35,18 @@ export default function FacilitiesTab({ facilities, onReload }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
   const [formMessage, setFormMessage] = useState({ type: "", text: "" });
+  const [query, setQuery] = useState("");
+
+  const trimmedQuery = query.trim();
+
+  const visibleFacilities = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return facilities;
+    return facilities.filter((row) =>
+      [row.name, row.category, row.description, row.price_label]
+        .some((value) => String(value ?? "").toLowerCase().includes(term))
+    );
+  }, [facilities, query]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -195,6 +207,38 @@ export default function FacilitiesTab({ facilities, onReload }) {
         </button>
       </div>
 
+      <div className="relative">
+        <Search
+          size={16}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-charcoal-muted"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Cari nama fasilitas, kategori, deskripsi, atau harga..."
+          aria-label="Cari fasilitas di dashboard"
+          className={`${inputClass} !rounded-full !py-2.5 pl-10 pr-10`}
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="Hapus pencarian fasilitas"
+            className="absolute right-3 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-charcoal-muted transition-colors hover:bg-charcoal/10 hover:text-charcoal"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {trimmedQuery && (
+        <p className="text-sm text-charcoal-muted">
+          {visibleFacilities.length} dari {facilities.length} fasilitas cocok dengan “{trimmedQuery}”.
+        </p>
+      )}
+
       {message.text && (
         <p
           role="status"
@@ -209,7 +253,7 @@ export default function FacilitiesTab({ facilities, onReload }) {
       )}
 
       <ul className="flex flex-col gap-3">
-        {facilities.map((row) => {
+        {visibleFacilities.map((row) => {
           const inactive = row.is_active === false;
           const rowImages = Array.isArray(row.images) ? row.images : [];
           return (
@@ -265,7 +309,11 @@ export default function FacilitiesTab({ facilities, onReload }) {
                   disabled={busy}
                   className={`${smallBtn} border border-charcoal/15 text-charcoal hover:bg-charcoal/5`}
                 >
-                  {inactive ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+                  {inactive ? (
+                    <Eye size={14} aria-hidden="true" />
+                  ) : (
+                    <EyeOff size={14} aria-hidden="true" />
+                  )}
                   {inactive ? "Tampilkan" : "Sembunyikan"}
                 </button>
                 <button
@@ -292,6 +340,11 @@ export default function FacilitiesTab({ facilities, onReload }) {
         {facilities.length === 0 && (
           <li className="rounded-2xl bg-paper-light p-6 text-center text-sm text-charcoal-muted">
             Belum ada fasilitas. Klik Tambah Fasilitas untuk memulai.
+          </li>
+        )}
+        {facilities.length > 0 && visibleFacilities.length === 0 && (
+          <li className="rounded-2xl bg-paper-light p-6 text-center text-sm text-charcoal-muted">
+            Tidak ada fasilitas yang cocok dengan “{trimmedQuery}”.
           </li>
         )}
       </ul>
