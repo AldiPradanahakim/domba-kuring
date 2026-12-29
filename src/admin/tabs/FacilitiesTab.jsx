@@ -1,0 +1,378 @@
+import { useState } from "react";
+import { Eye, EyeOff, Pencil, Plus, Trash2, X } from "lucide-react";
+import { supabaseConfig } from "../../lib/supabaseConfig.js";
+import { formatRupiah } from "../../data/wisataData.js";
+import {
+  adminCardClass,
+  inputClass,
+  labelClass,
+  smallBtn,
+  FACILITY_CATEGORIES,
+} from "../ui.js";
+
+const emptyForm = {
+  name: "",
+  category: "Menginap",
+  price: "",
+  price_label: "/ malam",
+  description: "",
+  sort_order: "0",
+  is_calculator_item: false,
+  is_active: true,
+  imagesText: "",
+};
+
+export default function FacilitiesTab({ facilities, onReload }) {
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [showForm, setShowForm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState({ type: "", text: "" });
+
+  const openCreate = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
+    setMessage({ type: "", text: "" });
+  };
+
+  const openEdit = (row) => {
+    setEditingId(row.id);
+    setForm({
+      name: row.name ?? "",
+      category: row.category ?? "Menginap",
+      price: row.price == null ? "" : String(row.price),
+      price_label: row.price_label ?? "",
+      description: row.description ?? "",
+      sort_order: String(row.sort_order ?? 0),
+      is_calculator_item: Boolean(row.is_calculator_item),
+      is_active: row.is_active !== false,
+      imagesText: Array.isArray(row.images) ? row.images.join("\n") : "",
+    });
+    setShowForm(true);
+    setMessage({ type: "", text: "" });
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
+  const handleChange = (key) => (event) =>
+    setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const name = form.name.trim();
+    if (name.length < 2) {
+      setMessage({ type: "error", text: "Nama fasilitas minimal 2 karakter." });
+      return;
+    }
+    const priceText = form.price.trim();
+    if (priceText !== "" && !/^\d+$/.test(priceText)) {
+      setMessage({ type: "error", text: "Harga harus angka bulat." });
+      return;
+    }
+    const payload = {
+      name,
+      category: form.category,
+      price: priceText === "" ? null : Number(priceText),
+      price_label: form.price_label.trim() || "Hubungi pengelola",
+      description: form.description.trim(),
+      images: form.imagesText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+      is_calculator_item: Boolean(form.is_calculator_item),
+      sort_order: Number(form.sort_order.trim() || 0) || 0,
+      is_active: Boolean(form.is_active),
+    };
+
+    setBusy(true);
+    setMessage({ type: "", text: "" });
+    try {
+      const { supabase } = await import("../../lib/supabase.js");
+      const query = editingId
+        ? supabase.from("facilities").update(payload).eq("id", editingId)
+        : supabase.from("facilities").insert(payload);
+      const { error } = await query;
+      if (error) throw error;
+      setMessage({
+        type: "success",
+        text: editingId ? "Fasilitas berhasil diperbarui." : "Fasilitas baru berhasil ditambahkan.",
+      });
+      closeForm();
+      onReload?.();
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text: `Gagal menyimpan: ${error?.message ?? "kesalahan tidak diketahui"}`,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleActive = async (row) => {
+    setBusy(true);
+    try {
+      const { supabase } = await import("../../lib/supabase.js");
+      const { error } = await supabase
+        .from("facilities")
+        .update({ is_active: !(row.is_active !== false) })
+        .eq("id", row.id);
+      if (error) throw error;
+      onReload?.();
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text: `Gagal mengubah status: ${error?.message ?? "kesalahan tidak diketahui"}`,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeRow = async (row) => {
+    setBusy(true);
+    try {
+      const { supabase } = await import("../../lib/supabase.js");
+      const { error } = await supabase.from("facilities").delete().eq("id", row.id);
+      if (error) throw error;
+      setMessage({ type: "success", text: `Fasilitas ${row.name} dihapus.` });
+      onReload?.();
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text: `Gagal menghapus: ${error?.message ?? "kesalahan tidak diketahui"}`,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl font-extrabold">Fasilitas & Harga</h2>
+          <p className="mt-1 text-sm text-charcoal-muted">
+            {facilities.length} fasilitas tersimpan.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          disabled={!supabaseConfig.isConfigured}
+          className="btn-primary !px-5 !py-2.5 disabled:opacity-50"
+        >
+          <Plus size={16} aria-hidden="true" />
+          Tambah Fasilitas
+        </button>
+      </div>
+
+      {message.text && (
+        <p
+          role="status"
+          className={`rounded-xl px-4 py-3 text-sm font-medium ${
+            message.type === "error"
+              ? "border border-brick/30 bg-brick/10 text-brick-dark"
+              : "border border-leaf/30 bg-leaf/10 text-leaf-dark"
+          }`}
+        >
+          {message.text}
+        </p>
+      )}
+
+      {showForm && (
+        <form onSubmit={handleSubmit} className={adminCardClass} noValidate>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-heading text-lg font-extrabold">
+              {editingId ? "Edit Fasilitas" : "Fasilitas Baru"}
+            </h3>
+            <button
+              type="button"
+              onClick={closeForm}
+              aria-label="Tutup form"
+              className="rounded-full p-1.5 text-charcoal-muted hover:bg-charcoal/5"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className={labelClass}>Nama Fasilitas</span>
+              <input className={inputClass} value={form.name} onChange={handleChange("name")} maxLength={80} />
+            </label>
+
+            <label className="block">
+              <span className={labelClass}>Kategori</span>
+              <select className={inputClass} value={form.category} onChange={handleChange("category")}>
+                {FACILITY_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className={labelClass}>Harga (kosongkan bila Gratis/Via WA)</span>
+              <input
+                className={inputClass}
+                value={form.price}
+                onChange={handleChange("price")}
+                inputMode="numeric"
+                placeholder="15000"
+              />
+            </label>
+
+            <label className="block">
+              <span className={labelClass}>Satuan / Label Harga</span>
+              <input
+                className={inputClass}
+                value={form.price_label}
+                onChange={handleChange("price_label")}
+                placeholder="/ malam (per orang)"
+              />
+            </label>
+
+            <label className="block sm:col-span-2">
+              <span className={labelClass}>Deskripsi</span>
+              <textarea
+                className={`${inputClass} min-h-[5rem] resize-y`}
+                value={form.description}
+                onChange={handleChange("description")}
+                maxLength={600}
+              />
+            </label>
+
+            <label className="block sm:col-span-2">
+              <span className={labelClass}>URL Foto (satu per baris)</span>
+              <textarea
+                className={`${inputClass} min-h-[5rem] resize-y font-mono text-xs`}
+                value={form.imagesText}
+                onChange={handleChange("imagesText")}
+                placeholder={"/images/kolam-renang.jpeg\nhttps://xxx.supabase.co/storage/v1/..."}
+              />
+            </label>
+
+            <label className="block">
+              <span className={labelClass}>Urutan Tampil</span>
+              <input
+                className={inputClass}
+                value={form.sort_order}
+                onChange={handleChange("sort_order")}
+                inputMode="numeric"
+              />
+            </label>
+
+            <div className="flex flex-col justify-end gap-2">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.is_calculator_item}
+                  onChange={(event) =>
+                    setForm((current) => ({ ...current, is_calculator_item: event.target.checked }))
+                  }
+                />
+                Masuk kalkulator biaya
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.is_active}
+                  onChange={(event) =>
+                    setForm((current) => ({ ...current, is_active: event.target.checked }))
+                  }
+                />
+                Tampilkan di landing page
+              </label>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button
+              type="submit"
+              disabled={busy || !supabaseConfig.isConfigured}
+              className="btn-primary !px-5 !py-2.5 disabled:opacity-50"
+            >
+              {busy ? "Menyimpan..." : "Simpan Fasilitas"}
+            </button>
+            <button type="button" onClick={closeForm} className="btn-outline !px-5 !py-2.5">
+              Batal
+            </button>
+          </div>
+        </form>
+      )}
+
+      <ul className="flex flex-col gap-3">
+        {facilities.map((row) => {
+          const inactive = row.is_active === false;
+          return (
+            <li
+              key={row.id}
+              className={`${adminCardClass} flex flex-col gap-3 !p-4 sm:flex-row sm:items-center sm:justify-between`}
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-heading text-base font-extrabold">{row.name}</p>
+                  <span className="rounded-full bg-charcoal/10 px-2.5 py-0.5 text-[11px] font-semibold text-charcoal-muted">
+                    {row.category}
+                  </span>
+                  {inactive && (
+                    <span className="rounded-full bg-brick/15 px-2.5 py-0.5 text-[11px] font-bold text-brick-dark">
+                      Tersembunyi
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-sm font-medium text-brick">
+                  {row.price != null ? `${formatRupiah(row.price)} ${row.price_label}` : row.price_label}
+                </p>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-charcoal-muted">
+                  {row.description}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleActive(row)}
+                  disabled={busy}
+                  className={`${smallBtn} border border-charcoal/15 text-charcoal hover:bg-charcoal/5`}
+                >
+                  {inactive ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+                  {inactive ? "Tampilkan" : "Sembunyikan"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEdit(row)}
+                  className={`${smallBtn} bg-charcoal text-paper hover:bg-charcoal-soft`}
+                >
+                  <Pencil size={14} aria-hidden="true" />
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeRow(row)}
+                  disabled={busy}
+                  className={`${smallBtn} border border-brick/30 text-brick hover:bg-brick hover:text-paper`}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  Hapus
+                </button>
+              </div>
+            </li>
+          );
+        })}
+        {facilities.length === 0 && (
+          <li className="rounded-2xl bg-paper-light p-6 text-center text-sm text-charcoal-muted">
+            Belum ada fasilitas. Klik Tambah Fasilitas untuk memulai.
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+}

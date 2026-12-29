@@ -1,0 +1,192 @@
+import { useEffect, useState } from "react";
+import { Minus, Plus, Save } from "lucide-react";
+import { supabaseConfig } from "../../lib/supabaseConfig.js";
+import { CALCULATOR_ITEMS } from "../../data/wisataData.js";
+import { adminCardClass, inputClass, labelClass } from "../ui.js";
+
+const toItemsState = (itemsJson) => {
+  const result = {};
+  if (itemsJson && typeof itemsJson === "object" && !Array.isArray(itemsJson)) {
+    Object.entries(itemsJson).forEach(([key, value]) => {
+      const qty = Number(value);
+      if (Number.isFinite(qty) && qty > 0) result[key] = qty;
+    });
+  }
+  return result;
+};
+
+function PackageCard({ pkg, onReload }) {
+  const [name, setName] = useState(pkg.name ?? "");
+  const [totalPrice, setTotalPrice] = useState(String(pkg.total_price ?? 0));
+  const [description, setDescription] = useState(pkg.description ?? "");
+  const [items, setItems] = useState(() => toItemsState(pkg.items_json));
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState({ type: "", text: "" });
+
+  useEffect(() => {
+    setName(pkg.name ?? "");
+    setTotalPrice(String(pkg.total_price ?? 0));
+    setDescription(pkg.description ?? "");
+    setItems(toItemsState(pkg.items_json));
+  }, [pkg]);
+
+  const setQty = (key, next) =>
+    setItems((current) => {
+      const qty = Math.max(0, Math.min(50, next));
+      const updated = { ...current };
+      if (qty === 0) delete updated[key];
+      else updated[key] = qty;
+      return updated;
+    });
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (name.trim().length < 2) {
+      setMessage({ type: "error", text: "Nama paket minimal 2 karakter." });
+      return;
+    }
+    if (!/^\d+$/.test(totalPrice.trim())) {
+      setMessage({ type: "error", text: "Harga total harus angka bulat." });
+      return;
+    }
+    setBusy(true);
+    setMessage({ type: "", text: "" });
+    try {
+      const { supabase } = await import("../../lib/supabase.js");
+      const { error } = await supabase
+        .from("packages")
+        .update({
+          name: name.trim(),
+          total_price: Number(totalPrice.trim()),
+          description: description.trim(),
+          items_json: items,
+        })
+        .eq("id", pkg.id);
+      if (error) throw error;
+      setMessage({ type: "success", text: "Paket berhasil disimpan." });
+      onReload?.();
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text: `Gagal menyimpan: ${error?.message ?? "kesalahan tidak diketahui"}`,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className={adminCardClass} noValidate>
+      <h3 className="font-heading text-lg font-extrabold">{pkg.name || "Paket"}</h3>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className={labelClass}>Nama Paket</span>
+          <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} maxLength={80} />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Harga Total (Rp)</span>
+          <input
+            className={inputClass}
+            value={totalPrice}
+            onChange={(event) => setTotalPrice(event.target.value)}
+            inputMode="numeric"
+          />
+        </label>
+        <label className="block sm:col-span-2">
+          <span className={labelClass}>Deskripsi</span>
+          <textarea
+            className={`${inputClass} min-h-[4.5rem] resize-y`}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            maxLength={400}
+          />
+        </label>
+      </div>
+
+      <fieldset className="mt-4">
+        <legend className={labelClass}>Isi Paket (masuk ke kalkulator otomatis)</legend>
+        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+          {CALCULATOR_ITEMS.map((item) => {
+            const qty = items[item.key] ?? 0;
+            return (
+              <li
+                key={item.key}
+                className="flex items-center justify-between gap-3 rounded-xl border border-charcoal/10 bg-paper px-3 py-2"
+              >
+                <span className="text-sm font-medium">{item.label}</span>
+                <span className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setQty(item.key, qty - 1)}
+                    disabled={qty === 0}
+                    aria-label={`Kurangi ${item.label}`}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-charcoal/15 disabled:opacity-30"
+                  >
+                    <Minus size={14} aria-hidden="true" />
+                  </button>
+                  <span className="w-7 text-center font-heading text-sm font-extrabold tabular-nums">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQty(item.key, qty + 1)}
+                    aria-label={`Tambah ${item.label}`}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-leaf text-paper"
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                  </button>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </fieldset>
+
+      {message.text && (
+        <p
+          role="status"
+          className={`mt-4 rounded-xl px-4 py-3 text-sm font-medium ${
+            message.type === "error"
+              ? "border border-brick/30 bg-brick/10 text-brick-dark"
+              : "border border-leaf/30 bg-leaf/10 text-leaf-dark"
+          }`}
+        >
+          {message.text}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={busy || !supabaseConfig.isConfigured}
+        className="btn-primary mt-4 !px-5 !py-2.5 disabled:opacity-50"
+      >
+        <Save size={16} aria-hidden="true" />
+        {busy ? "Menyimpan..." : "Simpan Paket"}
+      </button>
+    </form>
+  );
+}
+
+export default function PackagesTab({ packages, onReload }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <div>
+        <h2 className="font-heading text-xl font-extrabold">Paket Siap Pilih</h2>
+        <p className="mt-1 text-sm text-charcoal-muted">
+          Atur nama, harga total, deskripsi, dan isi paket.
+        </p>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        {packages.map((pkg) => (
+          <PackageCard key={pkg.id} pkg={pkg} onReload={onReload} />
+        ))}
+      </div>
+      {packages.length === 0 && (
+        <p className="rounded-2xl bg-paper-light p-6 text-center text-sm text-charcoal-muted">
+          Belum ada paket di database. Jalankan seed di supabase/schema.sql.
+        </p>
+      )}
+    </div>
+  );
+}
