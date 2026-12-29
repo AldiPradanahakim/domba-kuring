@@ -1,4 +1,5 @@
 import {
+  CALCULATOR_ITEMS,
   FACILITIES,
   GOOGLE_MAPS_URL,
   INSTAGRAM_URL,
@@ -43,6 +44,46 @@ const findStaticFacility = (name) =>
     (item) => String(item.name).toLowerCase() === String(name ?? "").toLowerCase()
   );
 
+export function calculatorKeyForName(name) {
+  return String(name ?? "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .replace(/[\s_]+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+export function buildCalculatorItems(facilities, content) {
+  const copy = getCalculatorCopy(content);
+  const source = Array.isArray(facilities) && facilities.length > 0 ? facilities : FACILITIES;
+  const seen = new Set();
+  const items = [];
+
+  source.forEach((facility) => {
+    const enabled = facility.isCalculatorItem || facility.calculatorKey;
+    if (!enabled || facility.price == null) return;
+    const key = facility.calculatorKey || calculatorKeyForName(facility.name);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    const staticItem = CALCULATOR_ITEMS.find((item) => item.key === key);
+    const text = copy[key];
+    items.push({
+      key,
+      label: text?.label || facility.name || staticItem?.label || key,
+      unit: facility.priceLabel || text?.unit || staticItem?.unit || "",
+      price: Number.isFinite(facility.price) ? facility.price : staticItem?.price ?? 0,
+      description: staticItem?.description || facility.description || "",
+    });
+  });
+
+  if (items.length > 0) return items;
+  return CALCULATOR_ITEMS.map((item) => {
+    const text = copy[item.key] ?? item;
+    return { ...item, label: text.label, unit: text.unit };
+  });
+}
+
 export function withStaticFacilityImages(rows) {
   if (!Array.isArray(rows)) return [];
   return rows.map((row) => {
@@ -84,7 +125,14 @@ function normalizeFacility(row) {
     priceLabel: row.price_label ?? "",
     description: row.description ?? "",
     images,
-    calculatorKey: staticMatch?.calculatorKey ?? null,
+    calculatorKey:
+      staticMatch?.calculatorKey ??
+      (row.is_calculator_item ? calculatorKeyForName(row.name) : null),
+    isCalculatorItem:
+      row.is_calculator_item !== undefined
+        ? Boolean(row.is_calculator_item)
+        : Boolean(staticMatch?.calculatorKey),
+    // fallback bila kolom is_calculator_item tidak ada di baris
     sortOrder: Number.isFinite(row.sort_order) ? row.sort_order : 0,
   };
 }
@@ -160,6 +208,18 @@ export function normalizeRemoteData({ settingsRow, facilityRows, storyRows, pack
 
   const content = mergeContent(settingsRow?.content);
   const calculatorLabels = getCalculatorCopy(content);
+  const calculatorItems = buildCalculatorItems(
+    Array.isArray(facilityRows) && facilityRows.length > 0
+      ? facilityRows
+          .filter((row) => row.is_active !== false)
+          .map(normalizeFacility)
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+      : FALLBACK_DATA.facilities,
+    content
+  );
+  calculatorItems.forEach((item) => {
+    calculatorLabels[item.key] = { ...item, label: item.label, unit: item.unit };
+  });
 
   const facilities =
     Array.isArray(facilityRows) && facilityRows.length > 0

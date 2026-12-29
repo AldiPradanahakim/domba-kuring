@@ -7,11 +7,6 @@ import AdminModal from "../AdminModal.jsx";
 import ReadField from "../ReadField.jsx";
 import { adminCardClass, inputClass, labelClass, smallBtn } from "../ui.js";
 
-const calculatorLabels = CALCULATOR_ITEMS.reduce((acc, item) => {
-  acc[item.key] = item;
-  return acc;
-}, {});
-
 const toItemsState = (itemsJson) => {
   const result = {};
   if (itemsJson && typeof itemsJson === "object" && !Array.isArray(itemsJson)) {
@@ -23,7 +18,7 @@ const toItemsState = (itemsJson) => {
   return result;
 };
 
-const describeItems = (itemsJson) => {
+const describeItems = (itemsJson, calculatorLabels) => {
   if (Array.isArray(itemsJson)) {
     return itemsJson.map((item) => String(item));
   }
@@ -39,7 +34,15 @@ const describeItems = (itemsJson) => {
   return [];
 };
 
-export default function PackagesTab({ packages, onReload }) {
+export default function PackagesTab({ packages, onReload, calculatorItems }) {
+  const activeCalculatorItems =
+    Array.isArray(calculatorItems) && calculatorItems.length > 0
+      ? calculatorItems
+      : CALCULATOR_ITEMS;
+  const calculatorLabels = activeCalculatorItems.reduce((acc, item) => {
+    acc[item.key] = item;
+    return acc;
+  }, {});
   const [editing, setEditing] = useState(null);
   const [name, setName] = useState("");
   const [totalPrice, setTotalPrice] = useState("0");
@@ -149,7 +152,7 @@ export default function PackagesTab({ packages, onReload }) {
 
       <div className="grid gap-5 lg:grid-cols-2">
         {packages.map((pkg) => {
-          const contents = describeItems(pkg.items_json);
+          const contents = describeItems(pkg.items_json, calculatorLabels);
           return (
             <article key={pkg.id} className={`${adminCardClass} flex flex-col gap-4`}>
               <div className="flex items-start justify-between gap-3">
@@ -248,7 +251,7 @@ export default function PackagesTab({ packages, onReload }) {
                 Isi Paket (masuk ke kalkulator otomatis)
               </legend>
               <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-                {CALCULATOR_ITEMS.map((item) => {
+                {activeCalculatorItems.map((item) => {
                   const qty = items[item.key] ?? 0;
                   return (
                     <li

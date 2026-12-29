@@ -200,9 +200,10 @@ export const FACILITIES = [
     id: "villa",
     name: "Villa",
     category: "Menginap",
-    price: null,
-    priceLabel: "Hubungi pengelola via WA",
-    description: "Pilihan menginap lebih nyaman untuk keluarga atau rombongan.",
+    price: 700000,
+    priceLabel: "/ malam",
+    description:
+      "Menginap nyaman di Villa Bukit Domba Kuring dengan fasilitas king size bed, AC, TV, bathtub, alat gym, dan sofa.",
     images: [],
     calculatorKey: null,
     sortOrder: 11,

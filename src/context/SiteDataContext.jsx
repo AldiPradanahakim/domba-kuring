@@ -9,31 +9,13 @@ import { supabaseConfig } from "../lib/supabaseConfig.js";
 import {
   FALLBACK_DATA,
   FALLBACK_SETTINGS,
+  buildCalculatorItems,
   fetchSiteData,
 } from "../data/dataService.js";
-import { CALCULATOR_ITEMS, SITE_OPEN_HOURS } from "../data/wisataData.js";
-import { DEFAULT_CONTENT, getCalculatorCopy } from "../data/siteContent.js";
+import { SITE_OPEN_HOURS } from "../data/wisataData.js";
+import { DEFAULT_CONTENT } from "../data/siteContent.js";
 
 const SiteDataContext = createContext(null);
-
-const buildCalculatorItems = (facilities, content) => {
-  const byKey = new Map(
-    facilities
-      .filter((item) => item.calculatorKey && item.price != null)
-      .map((item) => [item.calculatorKey, item])
-  );
-  const copy = getCalculatorCopy(content);
-  return CALCULATOR_ITEMS.map((item) => {
-    const remote = byKey.get(item.key);
-    const text = copy[item.key] ?? item;
-    return {
-      ...item,
-      label: text.label,
-      unit: text.unit,
-      price: remote ? remote.price : item.price,
-    };
-  });
-};
 
 export function SiteDataProvider({ children }) {
   const [data, setData] = useState(FALLBACK_DATA);

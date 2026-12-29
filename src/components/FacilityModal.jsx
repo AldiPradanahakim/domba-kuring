@@ -119,7 +119,7 @@ export default function FacilityModal({ facility, onClose }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="facility-modal-title"
-            className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[2rem] bg-paper-light shadow-lift sm:max-h-[88dvh] sm:rounded-[2rem]"
+            className="relative flex w-full max-w-3xl flex-col overflow-hidden rounded-t-[2rem] bg-paper-light shadow-lift sm:rounded-[2rem]"
             initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 60, scale: 0.97 }}
             animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 48, scale: 0.97 }}
@@ -136,7 +136,7 @@ export default function FacilityModal({ facility, onClose }) {
               <X size={20} aria-hidden="true" />
             </button>
 
-            <div className="overflow-y-auto overscroll-contain">
+            <div className="overflow-hidden">
               <div className="p-3 pb-0 sm:p-4 sm:pb-0">
                 <div className="relative overflow-hidden rounded-[1.5rem] bg-charcoal/5">
                   <div
@@ -151,7 +151,7 @@ export default function FacilityModal({ facility, onClose }) {
                           key={`${facility.id}-${index}`}
                           src={activeImage.src}
                           alt={activeImage.alt ?? facility.name}
-                          className="aspect-[16/10] w-full select-none object-cover sm:aspect-[16/9]"
+                          className="aspect-[16/10] max-h-[42dvh] w-full select-none object-cover sm:aspect-[16/9] sm:max-h-[46dvh]"
                           draggable={false}
                           loading="lazy"
                           {...slide}
@@ -160,7 +160,7 @@ export default function FacilityModal({ facility, onClose }) {
                       </AnimatePresence>
                     ) : (
                       <PhotoPlaceholder
-                        className="aspect-[16/10] w-full sm:aspect-[16/9]"
+                        className="aspect-[16/10] max-h-[42dvh] w-full sm:aspect-[16/9] sm:max-h-[46dvh]"
                         label={copy.photoLabel}
                       />
                     )}

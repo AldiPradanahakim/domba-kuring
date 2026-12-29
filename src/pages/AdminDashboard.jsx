@@ -22,6 +22,7 @@ import StoriesTab from "../admin/tabs/StoriesTab.jsx";
 import PackagesTab from "../admin/tabs/PackagesTab.jsx";
 import { LOGO_SRC, SITE_NAME } from "../data/wisataData.js";
 import { mergeContent } from "../data/siteContent.js";
+import { buildCalculatorItems } from "../data/dataService.js";
 import { buildAdminSearchResults } from "../lib/adminSearch.js";
 
 const TABS = [
@@ -52,6 +53,10 @@ export default function AdminDashboard() {
   } = useAdminData();
 
   const content = useMemo(() => mergeContent(storedContent), [storedContent]);
+  const calculatorItems = useMemo(
+    () => buildCalculatorItems(facilities, content),
+    [facilities, content]
+  );
 
   const searchResults = useMemo(
     () =>
@@ -285,7 +290,13 @@ export default function AdminDashboard() {
                 <FacilitiesTab facilities={facilities} onReload={reload} />
               )}
               {activeTab === "stories" && <StoriesTab stories={stories} onReload={reload} />}
-              {activeTab === "packages" && <PackagesTab packages={packages} onReload={reload} />}
+              {activeTab === "packages" && (
+                <PackagesTab
+                  packages={packages}
+                  onReload={reload}
+                  calculatorItems={calculatorItems}
+                />
+              )}
             </>
           )}
         </section>
