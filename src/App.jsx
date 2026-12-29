@@ -7,9 +7,11 @@ import Preloader, {
 import ScrollProgress from "./components/ScrollProgress.jsx";
 import Reveal, { RevealGroup, RevealItem } from "./components/Reveal.jsx";
 import TapButton from "./components/TapButton.jsx";
+import Navbar from "./components/Navbar.jsx";
+import Hero from "./components/Hero.jsx";
+import { ToastProvider } from "./context/ToastContext.jsx";
 import {
   FACILITIES,
-  HERO_IMAGE,
   SITE_NAME,
   SITE_GREETING,
   SITE_TAGLINE,
@@ -31,26 +33,21 @@ export default function App() {
   }, [loading, handleDone, prefersReduced]);
 
   return (
-    <>
+    <ToastProvider>
       <ScrollProgress />
       <AnimatePresence>
         {loading && <Preloader key="preloader" onDone={handleDone} />}
       </AnimatePresence>
 
-      <main className="min-h-screen paper-texture">
-        <header className="mx-auto flex max-w-6xl items-center gap-3 px-6 py-6">
-          <img
-            src="/images/LOGO.png"
-            alt={SITE_NAME}
-            className="h-12 w-12 rounded-full bg-paper-light object-contain p-1"
-          />
-          <span className="font-heading text-lg font-extrabold">{SITE_NAME}</span>
-        </header>
+      <Navbar />
 
-        <Reveal as="section" className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2">
+      <main className="min-h-screen paper-texture">
+        <Hero />
+
+        <Reveal as="section" className="mx-auto max-w-6xl px-6 py-16">
           <div>
             <p className="eyebrow">{SITE_GREETING}</p>
-            <h1 className="section-title mt-3">{SITE_NAME}</h1>
+            <h2 className="section-title mt-3">{SITE_NAME}</h2>
             <p className="mt-4 max-w-md text-lg text-charcoal-muted">{SITE_TAGLINE}</p>
             <TapButton
               type="button"
@@ -62,11 +59,6 @@ export default function App() {
               Rencanakan Kunjungan
             </TapButton>
           </div>
-          <img
-            src={HERO_IMAGE.src}
-            alt={HERO_IMAGE.alt}
-            className="polaroid w-full -rotate-1 rounded-sm object-cover"
-          />
         </Reveal>
 
         <Reveal as="section" id="cerita" className="mx-auto max-w-6xl px-6 py-16">
@@ -102,6 +94,6 @@ export default function App() {
           </RevealGroup>
         </Reveal>
       </main>
-    </>
+    </ToastProvider>
   );
 }
