@@ -3,7 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import FacilityModal from "./FacilityModal.jsx";
-import { CATEGORIES, FACILITIES, formatRupiah } from "../data/wisataData.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
+import { CATEGORIES, formatRupiah } from "../data/wisataData.js";
 
 const FEATURED_IDS = new Set([
   "camping-ground",
@@ -93,6 +94,7 @@ function FacilityCard({ facility, onOpen }) {
 }
 
 export default function Facilities() {
+  const { facilities: FACILITIES } = useSiteData();
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [selected, setSelected] = useState(null);
   const prefersReduced = useReducedMotion();
@@ -101,7 +103,7 @@ export default function Facilities() {
     const sorted = [...FACILITIES].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
     if (category === "Semua") return sorted;
     return sorted.filter((item) => item.category === category);
-  }, [category]);
+  }, [category, FACILITIES]);
 
   return (
     <section

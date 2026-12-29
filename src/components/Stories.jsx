@@ -2,9 +2,10 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check } from "lucide-react";
 import Reveal from "./Reveal.jsx";
-import { STORIES } from "../data/wisataData.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
 
 export default function Stories() {
+  const { stories: STORIES } = useSiteData();
   const [activeId, setActiveId] = useState(STORIES[0].id);
   const prefersReduced = useReducedMotion();
   const active = STORIES.find((story) => story.id === activeId) ?? STORIES[0];

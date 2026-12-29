@@ -1,17 +1,8 @@
 import { Instagram, MapPin, MessageCircle } from "lucide-react";
 import TapButton from "./TapButton.jsx";
 import { useWhatsApp } from "../lib/useWhatsApp.js";
-import {
-  GOOGLE_MAPS_URL,
-  INSTAGRAM_URL,
-  LOGO_SRC,
-  NAV_LINKS,
-  SITE_ADDRESS,
-  SITE_NAME,
-  SITE_OPEN_HOURS,
-  SITE_OPEN_HOURS_NOTE,
-  TIKTOK_URL,
-} from "../data/wisataData.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
+import { LOGO_SRC, NAV_LINKS, SITE_NAME } from "../data/wisataData.js";
 import { isSafeUrl } from "../lib/security.js";
 
 function TikTokIcon({ size = 18, className = "" }) {
@@ -31,9 +22,15 @@ function TikTokIcon({ size = 18, className = "" }) {
 
 export default function Footer() {
   const openWhatsApp = useWhatsApp();
-  const mapsSafe = isSafeUrl(GOOGLE_MAPS_URL);
-  const instagramSafe = isSafeUrl(INSTAGRAM_URL);
-  const tiktokSafe = isSafeUrl(TIKTOK_URL);
+  const { settings, openHoursParts } = useSiteData();
+  const mapsUrl = settings.googleMapsUrl;
+  const instagramUrl = settings.instagramUrl;
+  const tiktokUrl = settings.tiktokUrl;
+  const mapsSafe = isSafeUrl(mapsUrl);
+  const instagramSafe = isSafeUrl(instagramUrl);
+  const tiktokSafe = isSafeUrl(tiktokUrl);
+  const hoursMain = openHoursParts?.main ?? settings.openHours;
+  const hoursNote = openHoursParts?.note ?? "";
 
   return (
     <footer className="relative overflow-hidden bg-charcoal text-paper">
@@ -85,7 +82,7 @@ export default function Footer() {
               {instagramSafe && (
                 <TapButton
                   as="a"
-                  href={INSTAGRAM_URL}
+                  href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn border-2 border-paper/25 text-paper hover:bg-paper hover:text-charcoal !px-5 !py-2.5"
@@ -97,7 +94,7 @@ export default function Footer() {
               {tiktokSafe && (
                 <TapButton
                   as="a"
-                  href={TIKTOK_URL}
+                  href={tiktokUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn border-2 border-paper/25 text-paper hover:bg-paper hover:text-charcoal !px-5 !py-2.5"
@@ -140,16 +137,20 @@ export default function Footer() {
               Kunjungi
             </p>
             <p className="mt-4 text-sm leading-relaxed text-paper/75">
-              {SITE_ADDRESS}
+              {settings.address}
             </p>
             <p className="mt-3 text-sm text-paper/75">
-              <span className="font-semibold text-paper">{SITE_OPEN_HOURS}</span>
-              <br />
-              <span className="text-paper/55">{SITE_OPEN_HOURS_NOTE}</span>
+              <span className="font-semibold text-paper">{hoursMain}</span>
+              {hoursNote && (
+                <>
+                  <br />
+                  <span className="text-paper/55">{hoursNote}</span>
+                </>
+              )}
             </p>
             {mapsSafe && (
               <a
-                href={GOOGLE_MAPS_URL}
+                href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex items-center gap-1.5 font-heading text-sm font-bold text-turmeric hover:underline"

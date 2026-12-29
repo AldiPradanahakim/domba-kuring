@@ -3,23 +3,24 @@ import { motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, MessageCircle, Minus, Plus, ReceiptText, RotateCcw, User } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import TapButton from "./TapButton.jsx";
+import { useSiteData } from "../context/SiteDataContext.jsx";
 import { useWhatsApp } from "../lib/useWhatsApp.js";
 import {
-  CALCULATOR_ITEMS,
   MAX_CALCULATOR_QTY,
   buildOrderMessage,
   formatRupiah,
   sanitizeText,
 } from "../data/wisataData.js";
 
-const emptyQuantities = () =>
-  CALCULATOR_ITEMS.reduce((acc, item) => {
+const emptyQuantities = (items) =>
+  items.reduce((acc, item) => {
     acc[item.key] = 0;
     return acc;
   }, {});
 
 export default function Calculator({ preset, presetToken }) {
-  const [quantities, setQuantities] = useState(emptyQuantities);
+  const { calculatorItems: CALCULATOR_ITEMS } = useSiteData();
+  const [quantities, setQuantities] = useState(() => emptyQuantities(CALCULATOR_ITEMS));
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
   const [highlighted, setHighlighted] = useState(false);
@@ -28,11 +29,11 @@ export default function Calculator({ preset, presetToken }) {
 
   useEffect(() => {
     if (!preset) return;
-    setQuantities({ ...emptyQuantities(), ...preset });
+    setQuantities({ ...emptyQuantities(CALCULATOR_ITEMS), ...preset });
     setHighlighted(true);
     const timer = window.setTimeout(() => setHighlighted(false), 1600);
     return () => window.clearTimeout(timer);
-  }, [preset, presetToken]);
+  }, [preset, presetToken, CALCULATOR_ITEMS]);
 
   const setQuantity = useCallback((key, nextValue) => {
     const clamped = Math.max(0, Math.min(MAX_CALCULATOR_QTY, nextValue));
@@ -63,7 +64,7 @@ export default function Calculator({ preset, presetToken }) {
   );
 
   const resetAll = () => {
-    setQuantities(emptyQuantities());
+    setQuantities(emptyQuantities(CALCULATOR_ITEMS));
     setName("");
     setDate("");
   };

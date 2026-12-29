@@ -2,9 +2,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check, Sparkles } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import TapButton from "./TapButton.jsx";
-import { PACKAGES, formatRupiah } from "../data/wisataData.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
+import { formatRupiah } from "../data/wisataData.js";
 
 export default function Packages({ onSelectPackage }) {
+  const { packages: PACKAGES } = useSiteData();
   const prefersReduced = useReducedMotion();
 
   return (

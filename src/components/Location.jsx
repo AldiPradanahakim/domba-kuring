@@ -1,16 +1,15 @@
 import { MapPin, Clock, Navigation } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import TapButton from "./TapButton.jsx";
-import {
-  BOOKING_STEPS,
-  GOOGLE_MAPS_URL,
-  IMG,
-  SITE_ADDRESS,
-  SITE_OPEN_HOURS,
-} from "../data/wisataData.js";
+import { useSiteData } from "../context/SiteDataContext.jsx";
+import { BOOKING_STEPS, IMG } from "../data/wisataData.js";
 import { isSafeUrl } from "../lib/security.js";
 
 export default function Location() {
+  const { settings, openHoursParts } = useSiteData();
+  const mapsUrl = settings.googleMapsUrl;
+  const hoursMain = openHoursParts?.main ?? settings.openHours;
+  const hoursNote = openHoursParts?.note;
   return (
     <section
       id="lokasi"
@@ -64,7 +63,7 @@ export default function Location() {
                   Alamat
                 </p>
                 <p className="mt-1 max-w-md text-base font-medium leading-relaxed">
-                  {SITE_ADDRESS}
+                  {settings.address}
                 </p>
               </div>
             </div>
@@ -78,18 +77,20 @@ export default function Location() {
                   Jam buka
                 </p>
                 <p className="mt-1 text-base font-medium leading-relaxed">
-                  {SITE_OPEN_HOURS}
-                  <span className="mt-1 block text-sm font-normal text-charcoal-muted">
-                    Khusus camping malam tetap dilayani.
-                  </span>
+                  {hoursMain}
+                  {hoursNote !== "" && (
+                    <span className="mt-1 block text-sm font-normal text-charcoal-muted">
+                      {hoursNote || "Khusus camping malam tetap dilayani."}
+                    </span>
+                  )}
                 </p>
               </div>
             </div>
 
-            {isSafeUrl(GOOGLE_MAPS_URL) && (
+            {isSafeUrl(mapsUrl) && (
               <TapButton
                 as="a"
-                href={GOOGLE_MAPS_URL}
+                href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary mt-7"
@@ -116,7 +117,7 @@ export default function Location() {
                   Tanjungkerta, Sumedang
                 </span>
                 <span className="hidden font-heading text-xs font-semibold text-paper/60 sm:inline">
-                  {SITE_OPEN_HOURS}
+                  {hoursMain}
                 </span>
               </div>
             </figure>
