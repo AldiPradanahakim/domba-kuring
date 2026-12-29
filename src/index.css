@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-paper font-body text-charcoal overflow-x-hidden;
+  }
+
+  ::selection {
+    background-color: #e9a820;
+    color: #1e1b16;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b8432f;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading;
+  }
+}
+
+@layer components {
+  .paper-texture {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  .ticket-edge {
+    mask-image: radial-gradient(circle at 0 50%, transparent 8px, #000 9px),
+      radial-gradient(circle at 100% 50%, transparent 8px, #000 9px);
+    mask-composite: intersect;
+    -webkit-mask-image: radial-gradient(circle at 0 50%, transparent 8px, #000 9px),
+      radial-gradient(circle at 100% 50%, transparent 8px, #000 9px);
+    -webkit-mask-composite: source-in;
+  }
+
+  .polaroid {
+    @apply bg-paper-light p-2.5 pb-8 shadow-lift;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-heading text-sm font-semibold transition-colors;
+  }
+
+  .btn-primary {
+    @apply btn bg-brick text-paper hover:bg-brick-dark;
+  }
+
+  .btn-dark {
+    @apply btn bg-charcoal text-paper hover:bg-charcoal-soft;
+  }
+
+  .btn-outline {
+    @apply btn border-2 border-charcoal/80 text-charcoal hover:bg-charcoal hover:text-paper;
+  }
+
+  .btn-turmeric {
+    @apply btn bg-turmeric text-charcoal hover:bg-turmeric-light;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.18em] text-brick;
+  }
+
+  .section-title {
+    @apply font-heading text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

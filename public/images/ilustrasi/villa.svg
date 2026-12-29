@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ilustrasi villa di perbukitan">
+  <rect width="800" height="600" fill="#D7EBE4"/>
+  <circle cx="140" cy="100" r="52" fill="#E9A820"/>
+  <path d="M0 360 Q220 290 440 350 T800 330 V600 H0Z" fill="#5E9C45"/>
+  <path d="M0 460 Q260 400 520 450 T800 430 V600 H0Z" fill="#3B7A28"/>
+  <g transform="translate(200 190)">
+    <rect x="40" y="150" width="320" height="220" fill="#F6EFDF"/>
+    <path d="M10 160 L200 30 L390 160 Z" fill="#B8432F"/>
+    <path d="M10 160 L200 30 L390 160" fill="none" stroke="#933325" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="90" y="200" width="80" height="80" rx="10" fill="#3B7A28"/>
+    <rect x="230" y="200" width="80" height="80" rx="10" fill="#3B7A28"/>
+    <rect x="170" y="280" width="70" height="90" rx="8" fill="#E9A820"/>
+    <rect x="120" y="60" width="40" height="60" fill="#E1D4B8"/>
+  </g>
+  <path d="M90 545 q26 -26 52 0 M640 548 q26 -26 52 0" stroke="#F6EFDF" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.7"/>
+</svg>

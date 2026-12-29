@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ilustrasi perbukitan saat siang">
+  <rect width="800" height="600" fill="#D7EBE4"/>
+  <circle cx="650" cy="110" r="56" fill="#E9A820"/>
+  <path d="M0 380 Q200 300 400 370 T800 340 V600 H0Z" fill="#5E9C45"/>
+  <path d="M0 470 Q240 400 480 460 T800 440 V600 H0Z" fill="#3B7A28"/>
+  <path d="M0 550 Q260 490 520 540 T800 520 V600 H0Z" fill="#2B5B1C"/>
+  <g transform="translate(360 300)">
+    <rect x="0" y="40" width="16" height="110" fill="#5B3A1E"/>
+    <circle cx="8" cy="20" r="42" fill="#3B7A28"/>
+    <circle cx="-26" cy="40" r="28" fill="#2B5B1C"/>
+    <circle cx="40" cy="46" r="30" fill="#5E9C45"/>
+  </g>
+  <g transform="translate(120 340) scale(0.7)">
+    <rect x="0" y="40" width="16" height="110" fill="#5B3A1E"/>
+    <circle cx="8" cy="20" r="42" fill="#2B5B1C"/>
+    <circle cx="-26" cy="40" r="28" fill="#3B7A28"/>
+  </g>
+  <g transform="translate(610 350) scale(0.8)">
+    <rect x="0" y="40" width="16" height="110" fill="#5B3A1E"/>
+    <circle cx="8" cy="20" r="42" fill="#3B7A28"/>
+    <circle cx="40" cy="44" r="28" fill="#2B5B1C"/>
+  </g>
+  <path d="M120 180 q14 -14 28 0 q14 -14 28 0 M210 140 q10 -10 20 0 q10 -10 20 0" stroke="#1E1B16" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.5"/>
+</svg>
