@@ -5,13 +5,12 @@ import Preloader, {
   PRELOADER_REDUCED_DURATION,
 } from "./components/Preloader.jsx";
 import ScrollProgress from "./components/ScrollProgress.jsx";
-import Reveal, { RevealGroup, RevealItem } from "./components/Reveal.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Hero from "./components/Hero.jsx";
 import Stories from "./components/Stories.jsx";
 import CultureHighlight from "./components/CultureHighlight.jsx";
+import Facilities from "./components/Facilities.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
-import { FACILITIES } from "./data/wisataData.js";
 
 export default function App() {
   const prefersReduced = useReducedMotion();
@@ -43,20 +42,7 @@ export default function App() {
 
         <CultureHighlight />
 
-        <Reveal as="section" className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="section-title">Fasilitas</h2>
-          <RevealGroup className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FACILITIES.slice(0, 6).map((item) => (
-              <RevealItem
-                key={item.id}
-                className="rounded-2xl bg-paper-light p-5 shadow-card"
-              >
-                <h3 className="font-heading text-lg font-bold">{item.name}</h3>
-                <p className="mt-1 text-sm text-charcoal-muted">{item.description}</p>
-              </RevealItem>
-            ))}
-          </RevealGroup>
-        </Reveal>
+        <Facilities />
       </main>
     </ToastProvider>
   );
