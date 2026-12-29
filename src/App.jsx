@@ -11,6 +11,9 @@ import Stories from "./components/Stories.jsx";
 import CultureHighlight from "./components/CultureHighlight.jsx";
 import Facilities from "./components/Facilities.jsx";
 import PaketKalkulator from "./components/PaketKalkulator.jsx";
+import Location from "./components/Location.jsx";
+import Footer from "./components/Footer.jsx";
+import WhatsAppFab from "./components/WhatsAppFab.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 
 export default function App() {
@@ -46,7 +49,12 @@ export default function App() {
         <Facilities />
 
         <PaketKalkulator />
+
+        <Location />
       </main>
+
+      <Footer />
+      <WhatsAppFab />
     </ToastProvider>
   );
 }

@@ -1,0 +1,174 @@
+import { Instagram, MapPin, MessageCircle } from "lucide-react";
+import TapButton from "./TapButton.jsx";
+import { useWhatsApp } from "../lib/useWhatsApp.js";
+import {
+  GOOGLE_MAPS_URL,
+  INSTAGRAM_URL,
+  LOGO_SRC,
+  NAV_LINKS,
+  SITE_ADDRESS,
+  SITE_NAME,
+  SITE_OPEN_HOURS,
+  SITE_OPEN_HOURS_NOTE,
+  TIKTOK_URL,
+  isSafeUrl,
+} from "../data/wisataData.js";
+
+function TikTokIcon({ size = 18, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-1.84-2.48V9.76a5.7 5.7 0 1 0 4.94 5.64V9.01a7.3 7.3 0 0 0 4.27 1.37V7.3a4.3 4.3 0 0 1-3.22-1.48Z" />
+    </svg>
+  );
+}
+
+export default function Footer() {
+  const openWhatsApp = useWhatsApp();
+  const mapsSafe = isSafeUrl(GOOGLE_MAPS_URL);
+  const instagramSafe = isSafeUrl(INSTAGRAM_URL);
+  const tiktokSafe = isSafeUrl(TIKTOK_URL);
+
+  return (
+    <footer className="relative overflow-hidden bg-charcoal text-paper">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 paper-texture opacity-60" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-20 -top-16 h-64 w-64 rounded-full bg-leaf/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-brick/20 blur-3xl"
+      />
+
+      <div className="relative mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-16">
+        <div className="grid gap-10 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
+          <div>
+            <div className="flex items-center gap-3">
+              <img
+                src={LOGO_SRC}
+                alt=""
+                aria-hidden="true"
+                width="52"
+                height="52"
+                className="rounded-full bg-paper p-1 object-contain"
+                style={{ width: 52, height: 52 }}
+              />
+              <p className="font-heading text-xl font-extrabold tracking-tight">
+                Bukit Domba <span className="text-turmeric">Kuring</span>
+              </p>
+            </div>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper/70">
+              Akhir pekan ini mau camping? Kabur ke perbukitan Sumedang,
+              rasakan tradisi Sunda dan petualangan seru dalam satu bukit.
+            </p>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              <TapButton
+                type="button"
+                onClick={() =>
+                  openWhatsApp(
+                    "Halo Bukit Domba Kuring, saya ingin bertanya tentang kunjungan."
+                  )
+                }
+                className="btn-turmeric !px-5 !py-2.5"
+              >
+                <MessageCircle size={17} aria-hidden="true" />
+                WhatsApp
+              </TapButton>
+              {instagramSafe && (
+                <TapButton
+                  as="a"
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn border-2 border-paper/25 text-paper hover:bg-paper hover:text-charcoal !px-5 !py-2.5"
+                >
+                  <Instagram size={17} aria-hidden="true" />
+                  Instagram
+                </TapButton>
+              )}
+              {tiktokSafe && (
+                <TapButton
+                  as="a"
+                  href={TIKTOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn border-2 border-paper/25 text-paper hover:bg-paper hover:text-charcoal !px-5 !py-2.5"
+                >
+                  <TikTokIcon size={17} />
+                  TikTok
+                </TapButton>
+              )}
+            </div>
+          </div>
+
+          <nav aria-label="Navigasi footer">
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-turmeric">
+              Jelajahi
+            </p>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="text-sm text-paper/75 transition-colors hover:text-turmeric"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href="#kalkulator"
+                  className="text-sm text-paper/75 transition-colors hover:text-turmeric"
+                >
+                  Hitung Biaya
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div>
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-turmeric">
+              Kunjungi
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-paper/75">
+              {SITE_ADDRESS}
+            </p>
+            <p className="mt-3 text-sm text-paper/75">
+              <span className="font-semibold text-paper">{SITE_OPEN_HOURS}</span>
+              <br />
+              <span className="text-paper/55">{SITE_OPEN_HOURS_NOTE}</span>
+            </p>
+            {mapsSafe && (
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-1.5 font-heading text-sm font-bold text-turmeric hover:underline"
+              >
+                <MapPin size={16} aria-hidden="true" />
+                Buka di Google Maps
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-2 border-t border-paper/10 pt-6 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            &copy; {new Date().getFullYear()} {SITE_NAME}. Jurnal Petualangan Sunda
+            di Tanjungkerta, Sumedang.
+          </p>
+          <p>Dibuat dengan hangat untuk para pencari kabur sejenak.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
