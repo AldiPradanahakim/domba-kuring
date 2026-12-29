@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Eye, EyeOff, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useConfirm } from "../../context/ConfirmContext.jsx";
 import { supabaseConfig } from "../../lib/supabaseConfig.js";
+import { formatZodErrors, facilitySchema, parsePriceInput } from "../../lib/validation.js";
 import { formatRupiah } from "../../data/wisataData.js";
+import ImageUploader from "../ImageUploader.jsx";
 import {
   adminCardClass,
   inputClass,
@@ -19,12 +22,14 @@ const emptyForm = {
   sort_order: "0",
   is_calculator_item: false,
   is_active: true,
-  imagesText: "",
 };
 
 export default function FacilitiesTab({ facilities, onReload }) {
+  const { confirm } = useConfirm();
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const [images, setImages] = useState([]);
+  const [errors, setErrors] = useState({});
   const [showForm, setShowForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
@@ -32,6 +37,8 @@ export default function FacilitiesTab({ facilities, onReload }) {
   const openCreate = () => {
     setEditingId(null);
     setForm(emptyForm);
+    setImages([]);
+    setErrors({});
     setShowForm(true);
     setMessage({ type: "", text: "" });
   };
@@ -47,8 +54,9 @@ export default function FacilitiesTab({ facilities, onReload }) {
       sort_order: String(row.sort_order ?? 0),
       is_calculator_item: Boolean(row.is_calculator_item),
       is_active: row.is_active !== false,
-      imagesText: Array.isArray(row.images) ? row.images.join("\n") : "",
     });
+    setImages(Array.isArray(row.images) ? row.images : []);
+    setErrors({});
     setShowForm(true);
     setMessage({ type: "", text: "" });
   };
@@ -57,6 +65,8 @@ export default function FacilitiesTab({ facilities, onReload }) {
     setShowForm(false);
     setEditingId(null);
     setForm(emptyForm);
+    setImages([]);
+    setErrors({});
   };
 
   const handleChange = (key) => (event) =>
@@ -64,33 +74,29 @@ export default function FacilitiesTab({ facilities, onReload }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const name = form.name.trim();
-    if (name.length < 2) {
-      setMessage({ type: "error", text: "Nama fasilitas minimal 2 karakter." });
+    setErrors({});
+    setMessage({ type: "", text: "" });
+
+    const parsed = facilitySchema.safeParse(form);
+    if (!parsed.success) {
+      setErrors(formatZodErrors(parsed.error));
+      setMessage({ type: "error", text: "Periksa kembali isian yang ditandai." });
       return;
     }
-    const priceText = form.price.trim();
-    if (priceText !== "" && !/^\d+$/.test(priceText)) {
-      setMessage({ type: "error", text: "Harga harus angka bulat." });
-      return;
-    }
+
     const payload = {
-      name,
-      category: form.category,
-      price: priceText === "" ? null : Number(priceText),
-      price_label: form.price_label.trim() || "Hubungi pengelola",
-      description: form.description.trim(),
-      images: form.imagesText
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean),
-      is_calculator_item: Boolean(form.is_calculator_item),
-      sort_order: Number(form.sort_order.trim() || 0) || 0,
-      is_active: Boolean(form.is_active),
+      name: parsed.data.name,
+      category: parsed.data.category,
+      price: parsePriceInput(parsed.data.price),
+      price_label: parsed.data.price_label,
+      description: parsed.data.description,
+      images,
+      is_calculator_item: parsed.data.is_calculator_item,
+      sort_order: Number(parsed.data.sort_order || 0),
+      is_active: parsed.data.is_active,
     };
 
     setBusy(true);
-    setMessage({ type: "", text: "" });
     try {
       const { supabase } = await import("../../lib/supabase.js");
       const query = editingId
@@ -135,6 +141,14 @@ export default function FacilitiesTab({ facilities, onReload }) {
   };
 
   const removeRow = async (row) => {
+    const ok = await confirm({
+      title: `Hapus ${row.name}?`,
+      message:
+        "Fasilitas beserta harganya akan dihapus permanen dari landing page dan database.",
+      confirmLabel: "Ya, hapus fasilitas",
+    });
+    if (!ok) return;
+
     setBusy(true);
     try {
       const { supabase } = await import("../../lib/supabase.js");
@@ -151,6 +165,11 @@ export default function FacilitiesTab({ facilities, onReload }) {
       setBusy(false);
     }
   };
+
+  const fieldError = (key) =>
+    errors[key] ? (
+      <span className="mt-1.5 block text-xs font-medium text-brick-dark">{errors[key]}</span>
+    ) : null;
 
   return (
     <div className="flex flex-col gap-5">
@@ -205,6 +224,7 @@ export default function FacilitiesTab({ facilities, onReload }) {
             <label className="block">
               <span className={labelClass}>Nama Fasilitas</span>
               <input className={inputClass} value={form.name} onChange={handleChange("name")} maxLength={80} />
+              {fieldError("name")}
             </label>
 
             <label className="block">
@@ -216,6 +236,7 @@ export default function FacilitiesTab({ facilities, onReload }) {
                   </option>
                 ))}
               </select>
+              {fieldError("category")}
             </label>
 
             <label className="block">
@@ -227,6 +248,7 @@ export default function FacilitiesTab({ facilities, onReload }) {
                 inputMode="numeric"
                 placeholder="15000"
               />
+              {fieldError("price")}
             </label>
 
             <label className="block">
@@ -236,7 +258,9 @@ export default function FacilitiesTab({ facilities, onReload }) {
                 value={form.price_label}
                 onChange={handleChange("price_label")}
                 placeholder="/ malam (per orang)"
+                maxLength={80}
               />
+              {fieldError("price_label")}
             </label>
 
             <label className="block sm:col-span-2">
@@ -247,17 +271,13 @@ export default function FacilitiesTab({ facilities, onReload }) {
                 onChange={handleChange("description")}
                 maxLength={600}
               />
+              {fieldError("description")}
             </label>
 
-            <label className="block sm:col-span-2">
-              <span className={labelClass}>URL Foto (satu per baris)</span>
-              <textarea
-                className={`${inputClass} min-h-[5rem] resize-y font-mono text-xs`}
-                value={form.imagesText}
-                onChange={handleChange("imagesText")}
-                placeholder={"/images/kolam-renang.jpeg\nhttps://xxx.supabase.co/storage/v1/..."}
-              />
-            </label>
+            <div className="sm:col-span-2">
+              <span className={labelClass}>Foto Fasilitas</span>
+              <ImageUploader images={images} onChange={setImages} folder="facilities" />
+            </div>
 
             <label className="block">
               <span className={labelClass}>Urutan Tampil</span>
@@ -267,6 +287,7 @@ export default function FacilitiesTab({ facilities, onReload }) {
                 onChange={handleChange("sort_order")}
                 inputMode="numeric"
               />
+              {fieldError("sort_order")}
             </label>
 
             <div className="flex flex-col justify-end gap-2">

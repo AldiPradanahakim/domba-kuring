@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { supabaseConfig } from "../../lib/supabaseConfig.js";
+import { formatZodErrors, settingsSchema } from "../../lib/validation.js";
 import { adminCardClass, inputClass, labelClass } from "../ui.js";
 
 const EMPTY = {
@@ -15,6 +16,7 @@ const EMPTY = {
 
 export default function SettingsTab({ settings, onSaved }) {
   const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
 
@@ -36,22 +38,31 @@ export default function SettingsTab({ settings, onSaved }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFeedback({ type: "", message: "" });
+    setErrors({});
+
+    const parsed = settingsSchema.safeParse(form);
+    if (!parsed.success) {
+      setErrors(formatZodErrors(parsed.error));
+      setFeedback({ type: "error", message: "Periksa kembali isian yang ditandai." });
+      return;
+    }
+
     setSaving(true);
     try {
       const { supabase } = await import("../../lib/supabase.js");
-      const payload = {
-        id: 1,
-        site_name: form.site_name.trim(),
-        whatsapp_number: form.whatsapp_number.trim(),
-        open_hours: form.open_hours.trim(),
-        address: form.address.trim(),
-        google_maps_url: form.google_maps_url.trim(),
-        instagram_url: form.instagram_url.trim(),
-        tiktok_url: form.tiktok_url.trim(),
-      };
-      const { error } = await supabase
-        .from("site_settings")
-        .upsert(payload, { onConflict: "id" });
+      const { error } = await supabase.from("site_settings").upsert(
+        {
+          id: 1,
+          site_name: parsed.data.site_name,
+          whatsapp_number: parsed.data.whatsapp_number,
+          open_hours: parsed.data.open_hours,
+          address: parsed.data.address,
+          google_maps_url: parsed.data.google_maps_url,
+          instagram_url: parsed.data.instagram_url,
+          tiktok_url: parsed.data.tiktok_url,
+        },
+        { onConflict: "id" }
+      );
       if (error) throw error;
       setFeedback({ type: "success", message: "Pengaturan umum berhasil disimpan." });
       onSaved?.();
@@ -64,6 +75,11 @@ export default function SettingsTab({ settings, onSaved }) {
       setSaving(false);
     }
   };
+
+  const fieldError = (key) =>
+    errors[key] ? (
+      <span className="mt-1.5 block text-xs font-medium text-brick-dark">{errors[key]}</span>
+    ) : null;
 
   return (
     <form onSubmit={handleSubmit} className={adminCardClass} noValidate>
@@ -81,7 +97,8 @@ export default function SettingsTab({ settings, onSaved }) {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="block sm:col-span-2">
           <span className={labelClass}>Nama Situs</span>
-          <input className={inputClass} value={form.site_name} onChange={update("site_name")} />
+          <input className={inputClass} value={form.site_name} onChange={update("site_name")} maxLength={80} />
+          {fieldError("site_name")}
         </label>
 
         <label className="block">
@@ -96,11 +113,13 @@ export default function SettingsTab({ settings, onSaved }) {
           <span className="mt-1.5 block text-xs text-charcoal-muted">
             Hanya angka 10–15 digit (contoh 6281234567890) atau kosongkan bila belum tersedia.
           </span>
+          {fieldError("whatsapp_number")}
         </label>
 
         <label className="block">
           <span className={labelClass}>Jam Buka</span>
-          <input className={inputClass} value={form.open_hours} onChange={update("open_hours")} />
+          <input className={inputClass} value={form.open_hours} onChange={update("open_hours")} maxLength={160} />
+          {fieldError("open_hours")}
         </label>
 
         <label className="block sm:col-span-2">
@@ -109,7 +128,9 @@ export default function SettingsTab({ settings, onSaved }) {
             className={`${inputClass} min-h-[5rem] resize-y`}
             value={form.address}
             onChange={update("address")}
+            maxLength={300}
           />
+          {fieldError("address")}
         </label>
 
         <label className="block sm:col-span-2">
@@ -121,6 +142,7 @@ export default function SettingsTab({ settings, onSaved }) {
             onChange={update("google_maps_url")}
             placeholder="https://maps.app.goo.gl/..."
           />
+          {fieldError("google_maps_url")}
         </label>
 
         <label className="block">
@@ -132,6 +154,7 @@ export default function SettingsTab({ settings, onSaved }) {
             onChange={update("instagram_url")}
             placeholder="https://www.instagram.com/..."
           />
+          {fieldError("instagram_url")}
         </label>
 
         <label className="block">
@@ -143,6 +166,7 @@ export default function SettingsTab({ settings, onSaved }) {
             onChange={update("tiktok_url")}
             placeholder="https://www.tiktok.com/@..."
           />
+          {fieldError("tiktok_url")}
         </label>
       </div>
 

@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
-import { Save } from "lucide-react";
+import { Image as ImageIcon, Save, Trash2 } from "lucide-react";
+import { useConfirm } from "../../context/ConfirmContext.jsx";
 import { supabaseConfig } from "../../lib/supabaseConfig.js";
+import { formatZodErrors, storySchema } from "../../lib/validation.js";
+import ImageUploader from "../ImageUploader.jsx";
 import { adminCardClass, inputClass, labelClass } from "../ui.js";
 
 function StoryCard({ story, onReload }) {
+  const { confirm } = useConfirm();
   const [form, setForm] = useState({
     tab_title: story.tab_title ?? "",
     headline: story.headline ?? "",
     content: story.content ?? "",
     image_url: story.image_url ?? "",
   });
+  const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
 
@@ -20,6 +25,7 @@ function StoryCard({ story, onReload }) {
       content: story.content ?? "",
       image_url: story.image_url ?? "",
     });
+    setErrors({});
   }, [story]);
 
   const update = (key) => (event) =>
@@ -27,21 +33,32 @@ function StoryCard({ story, onReload }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!form.tab_title.trim() || !form.headline.trim() || !form.content.trim()) {
-      setMessage({ type: "error", text: "Judul tab, headline, dan deskripsi wajib diisi." });
+    setErrors({});
+    setMessage({ type: "", text: "" });
+
+    const parsed = storySchema.safeParse({
+      step_order: story.step_order,
+      tab_title: form.tab_title,
+      headline: form.headline,
+      content: form.content,
+      image_url: form.image_url,
+    });
+    if (!parsed.success) {
+      setErrors(formatZodErrors(parsed.error));
+      setMessage({ type: "error", text: "Periksa kembali isian yang ditandai." });
       return;
     }
+
     setBusy(true);
-    setMessage({ type: "", text: "" });
     try {
       const { supabase } = await import("../../lib/supabase.js");
       const { error } = await supabase
         .from("stories")
         .update({
-          tab_title: form.tab_title.trim(),
-          headline: form.headline.trim(),
-          content: form.content.trim(),
-          image_url: form.image_url.trim(),
+          tab_title: parsed.data.tab_title,
+          headline: parsed.data.headline,
+          content: parsed.data.content,
+          image_url: parsed.data.image_url,
         })
         .eq("id", story.id);
       if (error) throw error;
@@ -57,6 +74,21 @@ function StoryCard({ story, onReload }) {
     }
   };
 
+  const removeImage = async () => {
+    const ok = await confirm({
+      title: "Hapus gambar babak?",
+      message: "Gambar akan dikosongkan dan landing page memakai ilustrasi bawaan.",
+      confirmLabel: "Ya, hapus gambar",
+    });
+    if (!ok) return;
+    setForm((current) => ({ ...current, image_url: "" }));
+  };
+
+  const fieldError = (key) =>
+    errors[key] ? (
+      <span className="mt-1.5 block text-xs font-medium text-brick-dark">{errors[key]}</span>
+    ) : null;
+
   return (
     <form onSubmit={handleSubmit} className={adminCardClass} noValidate>
       <div className="flex items-center gap-2">
@@ -70,10 +102,12 @@ function StoryCard({ story, onReload }) {
         <label className="block">
           <span className={labelClass}>Judul Tab</span>
           <input className={inputClass} value={form.tab_title} onChange={update("tab_title")} maxLength={40} />
+          {fieldError("tab_title")}
         </label>
         <label className="block">
           <span className={labelClass}>Headline</span>
           <input className={inputClass} value={form.headline} onChange={update("headline")} maxLength={120} />
+          {fieldError("headline")}
         </label>
         <label className="block sm:col-span-2">
           <span className={labelClass}>Deskripsi</span>
@@ -83,16 +117,47 @@ function StoryCard({ story, onReload }) {
             onChange={update("content")}
             maxLength={800}
           />
+          {fieldError("content")}
         </label>
-        <label className="block sm:col-span-2">
-          <span className={labelClass}>URL Gambar (kosongkan untuk ilustrasi bawaan)</span>
-          <input
-            className={inputClass}
-            value={form.image_url}
-            onChange={update("image_url")}
-            placeholder="/images/tempat-camping.jpeg atau https://..."
-          />
-        </label>
+
+        <div className="sm:col-span-2">
+          <span className={labelClass}>Gambar Babak</span>
+          {form.image_url ? (
+            <div className="flex items-start gap-3">
+              <img
+                src={form.image_url}
+                alt={`Gambar babak ${story.step_order}`}
+                className="h-28 w-40 rounded-xl object-cover"
+              />
+              <button
+                type="button"
+                onClick={removeImage}
+                className="inline-flex items-center gap-1.5 rounded-full border border-brick/30 px-3.5 py-1.5 font-heading text-xs font-bold text-brick transition-colors hover:bg-brick hover:text-paper"
+              >
+                <Trash2 size={13} aria-hidden="true" />
+                Hapus Gambar
+              </button>
+            </div>
+          ) : (
+            <p className="mb-2 flex items-center gap-1.5 text-xs text-charcoal-muted">
+              <ImageIcon size={14} aria-hidden="true" />
+              Belum ada gambar — ilustrasi bawaan akan dipakai.
+            </p>
+          )}
+          <div className="mt-3">
+            <ImageUploader
+              images={form.image_url ? [form.image_url] : []}
+              onChange={(nextImages) =>
+                setForm((current) => ({
+                  ...current,
+                  image_url: nextImages[nextImages.length - 1] ?? "",
+                }))
+              }
+              folder="stories"
+            />
+          </div>
+          {fieldError("image_url")}
+        </div>
       </div>
 
       {message.text && (

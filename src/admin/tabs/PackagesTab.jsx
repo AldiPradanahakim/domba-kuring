@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Minus, Plus, Save } from "lucide-react";
 import { supabaseConfig } from "../../lib/supabaseConfig.js";
+import { formatZodErrors, packageSchema } from "../../lib/validation.js";
 import { CALCULATOR_ITEMS } from "../../data/wisataData.js";
 import { adminCardClass, inputClass, labelClass } from "../ui.js";
 
@@ -20,6 +21,7 @@ function PackageCard({ pkg, onReload }) {
   const [totalPrice, setTotalPrice] = useState(String(pkg.total_price ?? 0));
   const [description, setDescription] = useState(pkg.description ?? "");
   const [items, setItems] = useState(() => toItemsState(pkg.items_json));
+  const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
 
@@ -28,6 +30,7 @@ function PackageCard({ pkg, onReload }) {
     setTotalPrice(String(pkg.total_price ?? 0));
     setDescription(pkg.description ?? "");
     setItems(toItemsState(pkg.items_json));
+    setErrors({});
   }, [pkg]);
 
   const setQty = (key, next) =>
@@ -41,25 +44,31 @@ function PackageCard({ pkg, onReload }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (name.trim().length < 2) {
-      setMessage({ type: "error", text: "Nama paket minimal 2 karakter." });
-      return;
-    }
-    if (!/^\d+$/.test(totalPrice.trim())) {
-      setMessage({ type: "error", text: "Harga total harus angka bulat." });
-      return;
-    }
-    setBusy(true);
+    setErrors({});
     setMessage({ type: "", text: "" });
+
+    const parsed = packageSchema.safeParse({
+      name,
+      total_price: totalPrice,
+      description,
+      items,
+    });
+    if (!parsed.success) {
+      setErrors(formatZodErrors(parsed.error));
+      setMessage({ type: "error", text: "Periksa kembali isian yang ditandai." });
+      return;
+    }
+
+    setBusy(true);
     try {
       const { supabase } = await import("../../lib/supabase.js");
       const { error } = await supabase
         .from("packages")
         .update({
-          name: name.trim(),
-          total_price: Number(totalPrice.trim()),
-          description: description.trim(),
-          items_json: items,
+          name: parsed.data.name,
+          total_price: Number(parsed.data.total_price),
+          description: parsed.data.description,
+          items_json: parsed.data.items,
         })
         .eq("id", pkg.id);
       if (error) throw error;
@@ -75,6 +84,11 @@ function PackageCard({ pkg, onReload }) {
     }
   };
 
+  const fieldError = (key) =>
+    errors[key] ? (
+      <span className="mt-1.5 block text-xs font-medium text-brick-dark">{errors[key]}</span>
+    ) : null;
+
   return (
     <form onSubmit={handleSubmit} className={adminCardClass} noValidate>
       <h3 className="font-heading text-lg font-extrabold">{pkg.name || "Paket"}</h3>
@@ -83,6 +97,7 @@ function PackageCard({ pkg, onReload }) {
         <label className="block">
           <span className={labelClass}>Nama Paket</span>
           <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} maxLength={80} />
+          {fieldError("name")}
         </label>
         <label className="block">
           <span className={labelClass}>Harga Total (Rp)</span>
@@ -92,6 +107,7 @@ function PackageCard({ pkg, onReload }) {
             onChange={(event) => setTotalPrice(event.target.value)}
             inputMode="numeric"
           />
+          {fieldError("total_price")}
         </label>
         <label className="block sm:col-span-2">
           <span className={labelClass}>Deskripsi</span>
@@ -101,6 +117,7 @@ function PackageCard({ pkg, onReload }) {
             onChange={(event) => setDescription(event.target.value)}
             maxLength={400}
           />
+          {fieldError("description")}
         </label>
       </div>
 
@@ -141,6 +158,7 @@ function PackageCard({ pkg, onReload }) {
             );
           })}
         </ul>
+        {fieldError("items")}
       </fieldset>
 
       {message.text && (
