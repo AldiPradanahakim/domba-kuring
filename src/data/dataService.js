@@ -43,6 +43,18 @@ const findStaticFacility = (name) =>
     (item) => String(item.name).toLowerCase() === String(name ?? "").toLowerCase()
   );
 
+export function withStaticFacilityImages(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((row) => {
+    const remoteImages = Array.isArray(row?.images)
+      ? row.images.filter(isDisplayableImage)
+      : [];
+    if (remoteImages.length > 0) return { ...row, images: remoteImages };
+    const fallback = findStaticFacility(row?.name)?.images ?? [];
+    return { ...row, images: fallback.map((image) => image.src) };
+  });
+}
+
 const findStaticPackage = (name) =>
   PACKAGES.find(
     (item) => String(item.name).toLowerCase() === String(name ?? "").toLowerCase()

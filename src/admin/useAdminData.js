@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabaseConfig } from "../lib/supabaseConfig.js";
 import { loadSiteContent } from "../data/contentStore.js";
+import { withStaticFacilityImages } from "../data/dataService.js";
 import { mergeContent } from "../data/siteContent.js";
 
 const initialState = {
@@ -56,7 +57,7 @@ export function useAdminData() {
         loading: false,
         error: "",
         settings: settingsRes.data,
-        facilities: facilitiesRes.data ?? [],
+        facilities: withStaticFacilityImages(facilitiesRes.data ?? []),
         stories: storiesRes.data ?? [],
         packages: packagesRes.data ?? [],
         content: loadedContent.content,
