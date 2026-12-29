@@ -11,8 +11,8 @@ import {
   SITE_OPEN_HOURS,
   SITE_OPEN_HOURS_NOTE,
   TIKTOK_URL,
-  isSafeUrl,
 } from "../data/wisataData.js";
+import { isSafeUrl } from "../lib/security.js";
 
 function TikTokIcon({ size = 18, className = "" }) {
   return (

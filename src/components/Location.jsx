@@ -7,9 +7,8 @@ import {
   IMG,
   SITE_ADDRESS,
   SITE_OPEN_HOURS,
-  SITE_OPEN_HOURS_NOTE,
-  isSafeUrl,
 } from "../data/wisataData.js";
+import { isSafeUrl } from "../lib/security.js";
 
 export default function Location() {
   return (

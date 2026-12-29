@@ -6,13 +6,14 @@ import {
   WHATSAPP_NUMBER,
   buildWhatsAppUrl,
 } from "../data/wisataData.js";
+import { isSafeUrl } from "./security.js";
 
 export function useWhatsApp() {
   const { showToast } = useToast();
 
   return (message) => {
     const url = buildWhatsAppUrl(message, WHATSAPP_NUMBER);
-    if (url) {
+    if (url && isSafeUrl(url)) {
       window.open(url, "_blank", "noopener,noreferrer");
       return true;
     }

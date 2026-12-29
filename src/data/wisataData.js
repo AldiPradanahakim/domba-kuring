@@ -13,14 +13,9 @@ export const WHATSAPP_NUMBER = "";
 export const WHATSAPP_EMPTY_MESSAGE =
   "Nomor WhatsApp pengelola segera tersedia. Sementara bisa DM Instagram/TikTok kami.";
 
-export const isSafeUrl = (url) => {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-};
+import { isSafeUrl, sanitizeText } from "../lib/security.js";
+
+export { isSafeUrl, sanitizeText };
 
 export const SITE_NAME = "Bukit Domba Kuring";
 export const SITE_GREETING = "Wilujeng sumping...";
@@ -497,13 +492,6 @@ export const formatRupiah = (value) =>
     currency: "IDR",
     maximumFractionDigits: 0,
   }).format(Number.isFinite(value) ? value : 0);
-
-export const sanitizeText = (value, maxLength = 120) =>
-  String(value ?? "")
-    .replace(/[<>]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, maxLength);
 
 export const buildWhatsAppUrl = (message, phone = WHATSAPP_NUMBER) => {
   const digits = String(phone ?? "").replace(/\D/g, "");

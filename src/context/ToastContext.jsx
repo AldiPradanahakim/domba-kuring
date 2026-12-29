@@ -8,6 +8,7 @@ import {
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { isSafeUrl } from "../lib/security.js";
 
 const ToastContext = createContext(null);
 
@@ -75,19 +76,21 @@ export function ToastProvider({ children }) {
                   <X size={16} aria-hidden="true" />
                 </button>
               </div>
-              {toast.links.length > 0 && (
+              {toast.links.filter((link) => isSafeUrl(link.href)).length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2 pl-5">
-                  {toast.links.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-paper/25 px-3 py-1.5 font-heading text-xs font-semibold text-turmeric transition-colors hover:bg-paper/10"
-                    >
-                      {link.label}
-                    </a>
-                  ))}
+                  {toast.links
+                    .filter((link) => isSafeUrl(link.href))
+                    .map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-paper/25 px-3 py-1.5 font-heading text-xs font-semibold text-turmeric transition-colors hover:bg-paper/10"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
                 </div>
               )}
             </motion.div>
