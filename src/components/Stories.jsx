@@ -1,0 +1,151 @@
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Check } from "lucide-react";
+import Reveal from "./Reveal.jsx";
+import { STORIES } from "../data/wisataData.js";
+
+export default function Stories() {
+  const [activeId, setActiveId] = useState(STORIES[0].id);
+  const prefersReduced = useReducedMotion();
+  const active = STORIES.find((story) => story.id === activeId) ?? STORIES[0];
+
+  return (
+    <section
+      id="cerita"
+      aria-labelledby="cerita-title"
+      className="relative overflow-hidden bg-paper py-20 sm:py-24"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-turmeric/15 blur-3xl"
+      />
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
+        <Reveal className="max-w-2xl">
+          <p className="eyebrow">Babak demi babak</p>
+          <h2 id="cerita-title" className="section-title mt-2">
+            Satu Bukit, Empat Cerita
+          </h2>
+          <p className="mt-4 text-charcoal-muted">
+            Empat suasana dalam satu kunjungan. Pilih babak yang ingin kamu
+            bayangkan lebih dulu.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.1} className="mt-8">
+          <div
+            role="tablist"
+            aria-label="Empat cerita Bukit Domba Kuring"
+            className="flex flex-wrap gap-2 rounded-2xl border border-charcoal/10 bg-paper-light p-1.5 shadow-card sm:inline-flex"
+          >
+            {STORIES.map((story) => {
+              const isActive = story.id === activeId;
+              return (
+                <button
+                  key={story.id}
+                  id={`tab-${story.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`panel-${story.id}`}
+                  onClick={() => setActiveId(story.id)}
+                  className={`relative rounded-xl px-4 py-2.5 font-heading text-sm font-bold transition-colors sm:px-5 ${
+                    isActive ? "text-paper" : "text-charcoal hover:bg-charcoal/5"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="story-tab-pill"
+                      className="absolute inset-0 rounded-xl bg-charcoal"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    {isActive && <Check size={14} aria-hidden="true" className="text-turmeric" />}
+                    {story.tabTitle}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.15} className="mt-8">
+          <div
+            id={`panel-${active.id}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${active.id}`}
+            className="overflow-hidden rounded-[2rem] border border-charcoal/10 bg-paper-light shadow-card"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={active.id}
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -14 }}
+                transition={{ duration: prefersReduced ? 0.1 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="grid items-center gap-0 lg:grid-cols-2"
+              >
+                <div className="relative p-3 sm:p-5">
+                  <div className="relative overflow-hidden rounded-3xl bg-charcoal/5">
+                    <motion.img
+                      src={active.image.src}
+                      alt={active.image.alt}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full object-cover"
+                      initial={prefersReduced ? undefined : { scale: 1.06 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                    {active.image.illustration && (
+                      <span className="absolute left-4 top-4 rounded-full bg-charcoal/80 px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-widest text-paper backdrop-blur-sm">
+                        Ilustrasi
+                      </span>
+                    )}
+                    <span className="absolute bottom-4 left-4 rounded-full bg-turmeric px-3.5 py-1.5 font-heading text-xs font-extrabold text-charcoal">
+                      Babak {active.step} / {STORIES.length}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-6 pb-8 sm:p-10 sm:pt-8">
+                  <p className="font-heading text-xs font-bold uppercase tracking-[0.22em] text-brick">
+                    {active.tabTitle}
+                  </p>
+                  <h3 className="mt-3 font-heading text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
+                    {active.headline}
+                  </h3>
+                  <p className="mt-4 max-w-md text-base leading-relaxed text-charcoal-muted sm:text-lg">
+                    {active.content}
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center gap-2" role="presentation">
+                    {STORIES.map((story) => (
+                      <button
+                        key={story.id}
+                        type="button"
+                        tabIndex={-1}
+                        aria-label={`Lihat babak ${story.tabTitle}`}
+                        onClick={() => setActiveId(story.id)}
+                        className={`h-2 rounded-full transition-all ${
+                          story.id === active.id
+                            ? "w-8 bg-brick"
+                            : "w-2 bg-charcoal/20 hover:bg-charcoal/40"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <a
+                    href="#fasilitas"
+                    className="mt-7 inline-flex items-center gap-1.5 font-heading text-sm font-bold text-brick hover:underline"
+                  >
+                    Lihat fasilitas terkait
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

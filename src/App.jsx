@@ -6,17 +6,12 @@ import Preloader, {
 } from "./components/Preloader.jsx";
 import ScrollProgress from "./components/ScrollProgress.jsx";
 import Reveal, { RevealGroup, RevealItem } from "./components/Reveal.jsx";
-import TapButton from "./components/TapButton.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Hero from "./components/Hero.jsx";
+import Stories from "./components/Stories.jsx";
+import CultureHighlight from "./components/CultureHighlight.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
-import {
-  FACILITIES,
-  SITE_NAME,
-  SITE_GREETING,
-  SITE_TAGLINE,
-  STORIES,
-} from "./data/wisataData.js";
+import { FACILITIES } from "./data/wisataData.js";
 
 export default function App() {
   const prefersReduced = useReducedMotion();
@@ -44,40 +39,9 @@ export default function App() {
       <main className="min-h-screen paper-texture">
         <Hero />
 
-        <Reveal as="section" className="mx-auto max-w-6xl px-6 py-16">
-          <div>
-            <p className="eyebrow">{SITE_GREETING}</p>
-            <h2 className="section-title mt-3">{SITE_NAME}</h2>
-            <p className="mt-4 max-w-md text-lg text-charcoal-muted">{SITE_TAGLINE}</p>
-            <TapButton
-              type="button"
-              className="btn-primary mt-6"
-              onClick={() =>
-                document.getElementById("cerita")?.scrollIntoView({ behavior: "smooth" })
-              }
-            >
-              Rencanakan Kunjungan
-            </TapButton>
-          </div>
-        </Reveal>
+        <Stories />
 
-        <Reveal as="section" id="cerita" className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="section-title">Satu Bukit, Empat Cerita</h2>
-          <RevealGroup className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {STORIES.map((story) => (
-              <RevealItem
-                key={story.id}
-                className="rounded-2xl border border-charcoal/10 bg-paper-light p-5 shadow-card"
-              >
-                <p className="font-heading text-xs font-bold uppercase tracking-widest text-brick">
-                  Babak {story.step}
-                </p>
-                <h3 className="mt-2 font-heading text-xl font-bold">{story.tabTitle}</h3>
-                <p className="mt-2 text-sm text-charcoal-muted">{story.content}</p>
-              </RevealItem>
-            ))}
-          </RevealGroup>
-        </Reveal>
+        <CultureHighlight />
 
         <Reveal as="section" className="mx-auto max-w-6xl px-6 py-16">
           <h2 className="section-title">Fasilitas</h2>
