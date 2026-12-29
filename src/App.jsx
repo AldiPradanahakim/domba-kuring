@@ -10,6 +10,7 @@ import Hero from "./components/Hero.jsx";
 import Stories from "./components/Stories.jsx";
 import CultureHighlight from "./components/CultureHighlight.jsx";
 import Facilities from "./components/Facilities.jsx";
+import PaketKalkulator from "./components/PaketKalkulator.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 
 export default function App() {
@@ -43,6 +44,8 @@ export default function App() {
         <CultureHighlight />
 
         <Facilities />
+
+        <PaketKalkulator />
       </main>
     </ToastProvider>
   );
