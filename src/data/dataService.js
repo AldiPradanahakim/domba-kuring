@@ -84,6 +84,24 @@ export function buildCalculatorItems(facilities, content) {
   });
 }
 
+const LEGACY_WA_LABEL = "Hubungi pengelola via WA";
+
+export function applyStaticFacilityDefaults(row) {
+  const staticMatch = findStaticFacility(row?.name);
+  if (!staticMatch) return row;
+  const legacy =
+    row.price == null &&
+    row.price_label === LEGACY_WA_LABEL &&
+    staticMatch.price != null;
+  if (!legacy) return row;
+  return {
+    ...row,
+    price: staticMatch.price,
+    price_label: staticMatch.priceLabel,
+    description: staticMatch.description || row.description,
+  };
+}
+
 export function withStaticFacilityImages(rows) {
   if (!Array.isArray(rows)) return [];
   return rows.map((row) => {
@@ -104,7 +122,8 @@ const findStaticPackage = (name) =>
 const findStaticStoryByStep = (step) =>
   STORIES.find((item) => item.step === Number(step));
 
-function normalizeFacility(row) {
+function normalizeFacility(rawRow) {
+  const row = applyStaticFacilityDefaults(rawRow);
   const staticMatch = findStaticFacility(row.name);
   const remoteImages = Array.isArray(row.images)
     ? row.images.filter(isDisplayableImage)
@@ -132,7 +151,6 @@ function normalizeFacility(row) {
       row.is_calculator_item !== undefined
         ? Boolean(row.is_calculator_item)
         : Boolean(staticMatch?.calculatorKey),
-    // fallback bila kolom is_calculator_item tidak ada di baris
     sortOrder: Number.isFinite(row.sort_order) ? row.sort_order : 0,
   };
 }

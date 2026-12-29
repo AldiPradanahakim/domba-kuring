@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabaseConfig } from "../lib/supabaseConfig.js";
 import { loadSiteContent } from "../data/contentStore.js";
 import {
+  applyStaticFacilityDefaults,
   calculatorKeyForName,
   withStaticFacilityImages,
 } from "../data/dataService.js";
@@ -60,11 +61,16 @@ export function useAdminData() {
         loading: false,
         error: "",
         settings: settingsRes.data,
-        facilities: withStaticFacilityImages(facilitiesRes.data ?? []).map((row) => ({
-          ...row,
-          isCalculatorItem: Boolean(row.is_calculator_item),
-          calculatorKey: row.is_calculator_item ? calculatorKeyForName(row.name) : null,
-        })),
+        facilities: withStaticFacilityImages(facilitiesRes.data ?? []).map((row) => {
+          const merged = applyStaticFacilityDefaults(row);
+          return {
+            ...merged,
+            isCalculatorItem: Boolean(merged.is_calculator_item),
+            calculatorKey: merged.is_calculator_item
+              ? calculatorKeyForName(merged.name)
+              : null,
+          };
+        }),
         stories: storiesRes.data ?? [],
         packages: packagesRes.data ?? [],
         content: loadedContent.content,
