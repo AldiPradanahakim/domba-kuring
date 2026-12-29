@@ -40,8 +40,8 @@ export default function Navbar() {
     <header
       className={`sticky top-0 z-50 border-b transition-colors duration-300 ${
         scrolled
-          ? "border-charcoal/10 bg-paper/95 shadow-card backdrop-blur-md"
-          : "border-transparent bg-paper/80 backdrop-blur-sm"
+          ? "border-paper-dark bg-paper-light/95 shadow-card backdrop-blur-md"
+          : "border-transparent bg-paper-light/90 backdrop-blur-sm"
       }`}
     >
       <nav
@@ -60,10 +60,10 @@ export default function Navbar() {
             aria-hidden="true"
             width="44"
             height="44"
-            className="h-11 w-11 rounded-full bg-paper-light object-contain p-0.5"
+            className="h-11 w-11 object-contain"
           />
           <span className="font-heading text-base font-extrabold leading-tight tracking-tight sm:text-lg">
-            Bukit Domba <span className="text-brick">Kuring</span>
+            Bukit Domba <span className="text-leaf">Kuring</span>
           </span>
         </a>
 
@@ -72,7 +72,7 @@ export default function Navbar() {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="rounded-full px-4 py-2 font-heading text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal/5 hover:text-brick"
+                className="rounded-full px-4 py-2 font-heading text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal/5 hover:text-leaf"
               >
                 {link.label}
               </a>
@@ -109,7 +109,7 @@ export default function Navbar() {
             animate={prefersReduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={{ duration: prefersReduced ? 0.1 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-charcoal/10 bg-paper lg:hidden"
+            className="overflow-hidden border-t border-paper-dark bg-paper-light lg:hidden"
           >
             <ul className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
               {NAV_LINKS.map((link) => (
@@ -117,7 +117,7 @@ export default function Navbar() {
                   <a
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="block rounded-xl px-4 py-3 font-heading text-base font-semibold text-charcoal transition-colors hover:bg-charcoal/5 hover:text-brick"
+                    className="block rounded-xl px-4 py-3 font-heading text-base font-semibold text-charcoal transition-colors hover:bg-charcoal/5 hover:text-leaf"
                   >
                     {link.label}
                   </a>

@@ -2,7 +2,6 @@ import {
   CALCULATOR_ITEMS,
   FACILITIES,
   GOOGLE_MAPS_URL,
-  ILU,
   INSTAGRAM_URL,
   PACKAGES,
   SITE_ADDRESS,
@@ -65,15 +64,8 @@ function normalizeFacility(row) {
       ? remoteImages.map((src) => ({
           src,
           alt: `Foto ${row.name}`,
-          illustration: false,
         }))
-      : staticMatch?.images ?? [
-          {
-            src: ILU.fasilitasUmum,
-            alt: `Ilustrasi ${row.name}`,
-            illustration: true,
-          },
-        ];
+      : staticMatch?.images ?? [];
 
   return {
     id: row.id ?? staticMatch?.id ?? String(row.name),
@@ -91,14 +83,9 @@ function normalizeFacility(row) {
 function normalizeStory(row) {
   const step = Number(row.step_order) || 1;
   const staticMatch = findStaticStoryByStep(step);
-  const image =
-    isDisplayableImage(row.image_url)
-      ? { src: row.image_url, alt: row.headline ?? row.tab_title ?? "Cerita", illustration: false }
-      : staticMatch?.image ?? {
-          src: ILU.bukitSiang,
-          alt: `Ilustrasi ${row.tab_title ?? "cerita"}`,
-          illustration: true,
-        };
+  const image = isDisplayableImage(row.image_url)
+    ? { src: row.image_url, alt: row.headline ?? row.tab_title ?? "Cerita" }
+    : staticMatch?.image ?? null;
 
   return {
     id: row.id ?? `step-${step}`,

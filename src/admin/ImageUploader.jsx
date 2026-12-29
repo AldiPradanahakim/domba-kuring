@@ -133,7 +133,7 @@ export default function ImageUploader({ images, onChange, folder = "facilities" 
           {images.map((url, index) => (
             <li
               key={`${url}-${index}`}
-              className="group relative overflow-hidden rounded-xl border border-charcoal/10 bg-paper"
+              className="group relative overflow-hidden rounded-xl border border-charcoal/10 bg-paper-dark"
             >
               <img src={url} alt={`Foto ${index + 1}`} className="aspect-[4/3] w-full object-cover" />
               <button
@@ -151,7 +151,7 @@ export default function ImageUploader({ images, onChange, folder = "facilities" 
 
       {images.length === 0 && (
         <p className="mt-3 rounded-xl border border-dashed border-charcoal/20 p-4 text-center text-xs text-charcoal-muted">
-          Belum ada foto. Landing page akan memakai ilustrasi bawaan.
+          Belum ada foto. Landing page akan menampilkan keterangan foto sedang dalam pemeliharaan.
         </p>
       )}
 

@@ -15,12 +15,12 @@
   }
 
   ::selection {
-    background-color: #e9a820;
-    color: #1e1b16;
+    background-color: #2f6a20;
+    color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid #b8432f;
+    outline: 2px solid #2f6a20;
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -53,7 +53,7 @@
   }
 
   .btn-primary {
-    @apply btn bg-brick text-paper hover:bg-brick-dark;
+    @apply btn bg-leaf text-white hover:bg-leaf-dark;
   }
 
   .btn-dark {
@@ -69,7 +69,7 @@
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.18em] text-brick;
+    @apply inline-flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.18em] text-leaf;
   }
 
   .section-title {

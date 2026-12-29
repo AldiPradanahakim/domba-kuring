@@ -34,9 +34,9 @@ create table if not exists public.site_settings (
   site_name text not null default 'Bukit Domba Kuring',
   address text not null default 'Pasir Bengkung, Desa Tanjungmulya, Kecamatan Tanjungkerta, Kabupaten Sumedang, Jawa Barat, 45354',
   open_hours text not null default '07.00 – 16.00 WIB (Camping malam tetap dilayani)',
-  whatsapp_number text default '',
-  google_maps_url text not null default 'https://maps.app.goo.gl/czQAjLgKYwnssT977',
-  instagram_url text not null default 'https://www.instagram.com/bukitdombakuring?avpt=cmFqYnl1NjR0eDVo',
+  whatsapp_number text default '6282319377193',
+  google_maps_url text not null default 'https://www.google.com/maps/place/Bukit+Domba+Kuring/@-6.7515808,107.9208054,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhDmZhNsGuctyzXqnxcpc0gk!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FALf8eb63lJXLa2nO2ms4cNAZwfupZGFn6OGm0zD5ZDhVAXhqYYzAjqi6Yc1HywPPoIjZLhYCqdtlpFvkRnNM7uJ3RSpiao-RkoGDZfvxem8TN2c4gRwmp7WOGGbaVs387sGGLJskjVq-5H5CD2I%3Dw203-h152-k-no!7i4000!8i3000!4m9!3m8!1s0x2e69292fc1cab177:0xabf656c68f35cd46!8m2!3d-6.7515808!4d107.9208054!10e5!14m1!1BCgIgAQ!16s%2Fg%2F11vjb0rj8c?hl=id&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D',
+  instagram_url text not null default 'https://www.instagram.com/bukitdombakuring',
   tiktok_url text not null default 'https://www.tiktok.com/@bukitdombakuring?_r=1&_t=ZS-9CcutnJ1hpu',
   updated_at timestamptz not null default now()
 );

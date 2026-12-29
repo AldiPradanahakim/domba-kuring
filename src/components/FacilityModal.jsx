@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, MessageCircle, X } from "lucide-react";
 import ModalPortal from "./ModalPortal.jsx";
+import PhotoPlaceholder from "./PhotoPlaceholder.jsx";
 import TapButton from "./TapButton.jsx";
 import { useWhatsApp } from "../lib/useWhatsApp.js";
 import { formatRupiah, sanitizeText } from "../data/wisataData.js";
@@ -115,7 +116,7 @@ export default function FacilityModal({ facility, onClose }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="facility-modal-title"
-            className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[2rem] bg-paper shadow-lift sm:max-h-[88dvh] sm:rounded-[2rem]"
+            className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[2rem] bg-paper-light shadow-lift sm:max-h-[88dvh] sm:rounded-[2rem]"
             initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 60, scale: 0.97 }}
             animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 48, scale: 0.97 }}
@@ -127,7 +128,7 @@ export default function FacilityModal({ facility, onClose }) {
               type="button"
               onClick={onClose}
               aria-label="Tutup detail fasilitas"
-              className="absolute right-3 top-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-charcoal/85 text-paper shadow-card transition-colors hover:bg-brick"
+              className="absolute right-3 top-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-charcoal/85 text-paper shadow-card transition-colors hover:bg-turmeric hover:text-charcoal"
             >
               <X size={20} aria-hidden="true" />
             </button>
@@ -141,25 +142,23 @@ export default function FacilityModal({ facility, onClose }) {
                     onPointerCancel={() => setDragStartX(null)}
                     style={{ touchAction: "pan-y" }}
                   >
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.img
-                        key={`${facility.id}-${index}`}
-                        src={activeImage?.src}
-                        alt={activeImage?.alt ?? facility.name}
-                        className="aspect-[16/10] w-full select-none object-cover sm:aspect-[16/9]"
-                        draggable={false}
-                        loading="lazy"
-                        {...slide}
-                        transition={{ duration: prefersReduced ? 0.05 : 0.3, ease: "easeOut" }}
-                      />
-                    </AnimatePresence>
+                    {activeImage?.src ? (
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.img
+                          key={`${facility.id}-${index}`}
+                          src={activeImage.src}
+                          alt={activeImage.alt ?? facility.name}
+                          className="aspect-[16/10] w-full select-none object-cover sm:aspect-[16/9]"
+                          draggable={false}
+                          loading="lazy"
+                          {...slide}
+                          transition={{ duration: prefersReduced ? 0.05 : 0.3, ease: "easeOut" }}
+                        />
+                      </AnimatePresence>
+                    ) : (
+                      <PhotoPlaceholder className="aspect-[16/10] w-full sm:aspect-[16/9]" />
+                    )}
                   </div>
-
-                  {activeImage?.illustration && (
-                    <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-charcoal/80 px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-widest text-paper backdrop-blur-sm">
-                      Ilustrasi
-                    </span>
-                  )}
 
                   {imageCount > 1 && (
                     <>
@@ -179,7 +178,7 @@ export default function FacilityModal({ facility, onClose }) {
                       >
                         <ChevronRight size={22} aria-hidden="true" />
                       </button>
-                      <span className="absolute bottom-3 right-3 rounded-full bg-charcoal/85 px-3 py-1 font-heading text-xs font-bold text-paper">
+                      <span className="absolute bottom-3 right-3 rounded-full bg-turmeric px-3 py-1 font-heading text-xs font-bold text-charcoal">
                         {index + 1}/{imageCount}
                       </span>
                     </>
@@ -197,7 +196,7 @@ export default function FacilityModal({ facility, onClose }) {
                         aria-current={thumbIndex === index}
                         className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
                           thumbIndex === index
-                            ? "border-brick opacity-100"
+                            ? "border-leaf opacity-100"
                             : "border-transparent opacity-60 hover:opacity-90"
                         }`}
                       >
@@ -216,7 +215,7 @@ export default function FacilityModal({ facility, onClose }) {
               <div className="p-5 pt-4 sm:p-6 sm:pt-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-brick">
+                    <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-leaf">
                       {facility.category}
                     </p>
                     <h3
@@ -226,12 +225,12 @@ export default function FacilityModal({ facility, onClose }) {
                       {facility.name}
                     </h3>
                   </div>
-                  <div className="rounded-2xl bg-turmeric/90 px-4 py-2 text-right">
+                  <div className="rounded-2xl bg-leaf px-4 py-2 text-right text-white">
                     <p className="font-heading text-lg font-extrabold leading-none">
                       {facility.price != null ? formatRupiah(facility.price) : facility.priceLabel}
                     </p>
                     {facility.price != null && (
-                      <p className="mt-1 text-xs font-medium text-charcoal/70">
+                      <p className="mt-1 text-xs font-medium text-white/80">
                         {facility.priceLabel}
                       </p>
                     )}

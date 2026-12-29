@@ -58,13 +58,13 @@ export function ToastProvider({ children }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.96 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-auto w-full max-w-md rounded-2xl border border-turmeric/50 bg-charcoal p-4 text-paper shadow-lift"
+              className="pointer-events-auto w-full max-w-md rounded-2xl border border-turmeric/40 bg-charcoal-soft p-4 text-paper shadow-lift"
               role="status"
             >
               <div className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
-                  className="mt-1 inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-turmeric"
+                  className="mt-1 inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-turmeric-light"
                 />
                 <p className="flex-1 text-sm leading-relaxed">{toast.message}</p>
                 <button
@@ -86,7 +86,7 @@ export function ToastProvider({ children }) {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-paper/25 px-3 py-1.5 font-heading text-xs font-semibold text-turmeric transition-colors hover:bg-paper/10"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-paper/25 px-3 py-1.5 font-heading text-xs font-semibold text-turmeric-light transition-colors hover:bg-paper/10"
                       >
                         {link.label}
                       </a>

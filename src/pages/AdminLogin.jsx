@@ -53,19 +53,19 @@ export default function AdminLogin() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-turmeric/20 blur-3xl"
+        className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-leaf-light/20 blur-3xl"
       />
 
-      <div className="relative w-full max-w-md">
+      <div className="relative min-w-0 w-full max-w-md">
         <Link
           to="/"
-          className="mb-5 inline-flex items-center gap-1.5 font-heading text-sm font-semibold text-charcoal-muted transition-colors hover:text-brick"
+          className="mb-5 inline-flex max-w-full items-center gap-1.5 font-heading text-sm font-semibold text-charcoal-muted transition-colors hover:text-leaf"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
-          Kembali ke landing page
+          <ArrowLeft size={16} aria-hidden="true" className="shrink-0" />
+          <span className="break-words">Kembali ke landing page</span>
         </Link>
 
-        <div className="rounded-[1.75rem] border border-charcoal/10 bg-paper-light p-6 shadow-lift sm:p-8">
+        <div className="rounded-[1.75rem] border border-charcoal/10 bg-paper-light p-5 shadow-lift sm:p-8">
           <div className="flex items-center gap-3">
             <img
               src={LOGO_SRC}
@@ -73,27 +73,27 @@ export default function AdminLogin() {
               aria-hidden="true"
               width="52"
               height="52"
-              className="rounded-full bg-paper object-contain p-1"
+              className="shrink-0 object-contain"
               style={{ width: 52, height: 52 }}
             />
-            <div>
-              <p className="font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-brick">
+            <div className="min-w-0">
+              <p className="font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-leaf">
                 Panel Pengelola
               </p>
-              <h1 className="font-heading text-2xl font-extrabold leading-tight tracking-tight">
+              <h1 className="break-words font-heading text-2xl font-extrabold leading-tight tracking-tight">
                 Masuk Admin
               </h1>
             </div>
           </div>
 
-          <p className="mt-4 text-sm leading-relaxed text-charcoal-muted">
+          <p className="mt-4 break-words text-sm leading-relaxed text-charcoal-muted">
             Masuk untuk mengubah harga, fasilitas, cerita, dan paket {SITE_NAME}.
           </p>
 
           {!configured && (
             <div
               role="alert"
-              className="mt-4 rounded-2xl border border-turmeric/50 bg-turmeric/15 p-4 text-sm leading-relaxed text-charcoal"
+              className="mt-4 break-words rounded-2xl border border-leaf/30 bg-leaf/10 p-4 text-sm leading-relaxed text-charcoal"
             >
               Supabase belum dikonfigurasi. Salin <code>.env.example</code> menjadi{" "}
               <code>.env.local</code>, isi URL dan anon key, lalu jalankan ulang
@@ -114,7 +114,7 @@ export default function AdminLogin() {
                 autoComplete="username"
                 required
                 placeholder="admin@contoh.com"
-                className="mt-2 w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-3 text-sm outline-none transition-colors focus:border-brick"
+                className="mt-2 w-full min-w-0 max-w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-3 text-sm outline-none transition-colors focus:border-leaf"
               />
             </label>
 
@@ -131,7 +131,7 @@ export default function AdminLogin() {
                   autoComplete="current-password"
                   required
                   placeholder="••••••••"
-                  className="w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-3 pr-12 text-sm outline-none transition-colors focus:border-brick"
+                  className="w-full min-w-0 max-w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-3 pr-12 text-sm outline-none transition-colors focus:border-leaf"
                 />
                 <button
                   type="button"

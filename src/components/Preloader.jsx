@@ -50,9 +50,8 @@ export default function Preloader({ onDone }) {
       exit={{ opacity: 0, y: "-100%" }}
       transition={{ duration: prefersReduced ? 0.1 : 0.7, ease: [0.76, 0, 0.24, 1] }}
     >
-      <div className="pointer-events-none absolute inset-0 paper-texture opacity-60" />
-      <div className="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-leaf/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-1/4 h-80 w-80 rounded-full bg-turmeric/10 blur-3xl" />
+      <div className="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-turmeric/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 bottom-1/4 h-80 w-80 rounded-full bg-leaf/15 blur-3xl" />
 
       <motion.div
         className="relative flex flex-col items-center text-center"
@@ -66,7 +65,7 @@ export default function Preloader({ onDone }) {
           aria-hidden="true"
           width="96"
           height="96"
-          className="h-24 w-24 rounded-full bg-paper p-2 object-contain shadow-ticket"
+          className="h-28 w-28 rounded-full bg-paper-light p-2 object-contain shadow-ticket"
           animate={prefersReduced ? undefined : { scale: [1, 1.05, 1] }}
           transition={{ duration: 1.8, ease: "easeInOut", repeat: Infinity }}
         />
@@ -85,11 +84,11 @@ export default function Preloader({ onDone }) {
           aria-valuenow={progress}
         >
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-leaf via-turmeric to-brick"
+            className="h-full rounded-full bg-gradient-to-r from-leaf via-turmeric to-turmeric-light"
             style={{ width: `${progress}%` }}
           />
         </div>
-        <span className="mt-3 font-heading text-xs font-semibold tracking-[0.3em] text-turmeric">
+        <span className="mt-3 font-heading text-xs font-semibold tracking-[0.3em] text-turmeric-light">
           {progress.toString().padStart(3, "0")}%
         </span>
       </motion.div>

@@ -2,7 +2,7 @@ import { MapPin, Clock, Navigation } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import TapButton from "./TapButton.jsx";
 import { useSiteData } from "../context/SiteDataContext.jsx";
-import { BOOKING_STEPS, IMG } from "../data/wisataData.js";
+import { BOOKING_STEPS } from "../data/wisataData.js";
 import { isSafeUrl } from "../lib/security.js";
 
 export default function Location() {
@@ -10,6 +10,8 @@ export default function Location() {
   const mapsUrl = settings.googleMapsUrl;
   const hoursMain = openHoursParts?.main ?? settings.openHours;
   const hoursNote = openHoursParts?.note;
+  const mapSrc =
+    "https://maps.google.com/maps?q=Bukit%20Domba%20Kuring%20Tanjungkerta%20Sumedang&t=&z=15&ie=UTF8&iwloc=&output=embed";
   return (
     <section
       id="lokasi"
@@ -18,7 +20,7 @@ export default function Location() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-turmeric/15 blur-3xl"
+        className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-leaf-light/15 blur-3xl"
       />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="max-w-2xl">
@@ -35,7 +37,7 @@ export default function Location() {
           {BOOKING_STEPS.map((step, index) => (
             <Reveal key={step.step} delay={index * 0.08} as="li">
               <div className="h-full rounded-[1.5rem] border border-charcoal/10 bg-paper-light p-6 shadow-card">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brick font-heading text-base font-extrabold text-paper">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-turmeric font-heading text-base font-extrabold text-charcoal">
                   {step.step}
                 </span>
                 <h3 className="mt-4 font-heading text-xl font-extrabold leading-tight">
@@ -69,7 +71,7 @@ export default function Location() {
             </div>
 
             <div className="mt-5 flex items-start gap-3">
-              <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-turmeric/25 text-turmeric-dark">
+              <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf/15 text-leaf">
                 <Clock size={20} aria-hidden="true" />
               </span>
               <div>
@@ -103,17 +105,19 @@ export default function Location() {
 
           <Reveal delay={0.1}>
             <figure className="relative mx-auto max-w-lg">
-              <div className="overflow-hidden rounded-[1.75rem] border-4 border-paper-light bg-charcoal/5 shadow-lift">
-                <img
-                  src={IMG.cafe}
-                  alt="Bangunan cafe dan area Bukit Domba Kuring dengan latar pegunungan"
+              <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-paper-light shadow-lift">
+                <iframe
+                  title="Peta lokasi Bukit Domba Kuring"
+                  src={mapSrc}
                   loading="lazy"
-                  className="aspect-[4/3] w-full object-cover"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="aspect-[4/3] w-full border-0"
                 />
               </div>
               <div className="absolute -bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-charcoal px-4 py-3 text-paper shadow-lift sm:left-6 sm:right-auto sm:gap-5">
                 <span className="flex items-center gap-2 font-heading text-sm font-bold">
-                  <MapPin size={16} aria-hidden="true" className="text-turmeric" />
+                  <MapPin size={16} aria-hidden="true" className="text-turmeric-light" />
                   Tanjungkerta, Sumedang
                 </span>
                 <span className="hidden font-heading text-xs font-semibold text-paper/60 sm:inline">

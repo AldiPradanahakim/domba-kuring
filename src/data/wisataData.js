@@ -3,12 +3,11 @@
    Semua konten landing page diambil dari file ini.
    ============================================================ */
 
-export const GOOGLE_MAPS_URL = "https://maps.app.goo.gl/czQAjLgKYwnssT977";
-export const INSTAGRAM_URL =
-  "https://www.instagram.com/bukitdombakuring?avpt=cmFqYnl1NjR0eDVo";
+export const GOOGLE_MAPS_URL = "https://www.google.com/maps/place/Bukit+Domba+Kuring/@-6.7515808,107.9208054,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhDmZhNsGuctyzXqnxcpc0gk!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FALf8eb63lJXLa2nO2ms4cNAZwfupZGFn6OGm0zD5ZDhVAXhqYYzAjqi6Yc1HywPPoIjZLhYCqdtlpFvkRnNM7uJ3RSpiao-RkoGDZfvxem8TN2c4gRwmp7WOGGbaVs387sGGLJskjVq-5H5CD2I%3Dw203-h152-k-no!7i4000!8i3000!4m9!3m8!1s0x2e69292fc1cab177:0xabf656c68f35cd46!8m2!3d-6.7515808!4d107.9208054!10e5!14m1!1BCgIgAQ!16s%2Fg%2F11vjb0rj8c?hl=id&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D";
+export const INSTAGRAM_URL = "https://www.instagram.com/bukitdombakuring";
 export const TIKTOK_URL =
   "https://www.tiktok.com/@bukitdombakuring?_r=1&_t=ZS-9CcutnJ1hpu";
-export const WHATSAPP_NUMBER = "";
+export const WHATSAPP_NUMBER = "6282319377193";
 
 export const WHATSAPP_EMPTY_MESSAGE =
   "Nomor WhatsApp pengelola segera tersedia. Sementara bisa DM Instagram/TikTok kami.";
@@ -43,29 +42,6 @@ export const IMG = {
   toilet: "/images/toilet.jpeg",
 };
 
-export const ILU = {
-  domba: "/images/ilustrasi/domba.svg",
-  dombaDua: "/images/ilustrasi/domba-dua.svg",
-  atv: "/images/ilustrasi/atv.svg",
-  atvTrail: "/images/ilustrasi/atv-trail.svg",
-  labuSiam: "/images/ilustrasi/labu-siam.svg",
-  labuPetik: "/images/ilustrasi/labu-petik.svg",
-  tenda: "/images/ilustrasi/tenda.svg",
-  tendaMalam: "/images/ilustrasi/tenda-malam.svg",
-  matras: "/images/ilustrasi/matras.svg",
-  sleepingBag: "/images/ilustrasi/sleeping-bag.svg",
-  parkirMotor: "/images/ilustrasi/parkir-motor.svg",
-  parkirMobil: "/images/ilustrasi/parkir-mobil.svg",
-  villa: "/images/ilustrasi/villa.svg",
-  jeep: "/images/ilustrasi/jeep.svg",
-  jeepTrail: "/images/ilustrasi/jeep-trail.svg",
-  bukitMalam: "/images/ilustrasi/bukit-malam.svg",
-  bukitSiang: "/images/ilustrasi/bukit-siang.svg",
-  kolam: "/images/ilustrasi/kolam.svg",
-  gerbang: "/images/ilustrasi/gerbang.svg",
-  fasilitasUmum: "/images/ilustrasi/fasilitas-umum.svg",
-};
-
 export const NAV_LINKS = [
   { label: "Cerita", href: "#cerita" },
   { label: "Fasilitas", href: "#fasilitas" },
@@ -87,17 +63,16 @@ export const ACTIVITIES = [
   "Adu Domba",
   "ATV",
   "Kolam Renang",
-  "Petik Labu Siam",
   "Gazebo",
+  "Cafe Pinus",
   "Jeep",
   "Villa",
-  "Adu Domba",
   "Camping Malam",
 ];
 
 export const CATEGORIES = ["Semua", "Petualangan", "Menginap", "Santai", "Umum"];
 
-const img = (src, alt, illustration = false) => ({ src, alt, illustration });
+const img = (src, alt) => ({ src, alt });
 
 export const FACILITIES = [
   {
@@ -108,11 +83,7 @@ export const FACILITIES = [
     priceLabel: "/ malam (per orang)",
     description:
       "Area berkemah di perbukitan Tanjungkerta dengan udara sejuk dan pemandangan malam Sumedang.",
-    images: [
-      img(IMG.camping, "Area camping ground Bukit Domba Kuring"),
-      img(ILU.tendaMalam, "Ilustrasi tenda di bawah langit malam Sumedang", true),
-      img(ILU.tenda, "Ilustrasi tenda camping di perbukitan", true),
-    ],
+    images: [img(IMG.camping, "Area camping ground Bukit Domba Kuring")],
     calculatorKey: "camping",
     sortOrder: 1,
   },
@@ -124,11 +95,7 @@ export const FACILITIES = [
     priceLabel: "/ malam (per unit)",
     description:
       "Tenda camping praktis siap pakai untuk menemani malam Anda di bukit.",
-    images: [
-      img(ILU.tenda, "Ilustrasi tenda camping", true),
-      img(ILU.tendaMalam, "Ilustrasi tenda saat malam", true),
-      img(ILU.bukitMalam, "Ilustrasi suasana bukit saat malam", true),
-    ],
+    images: [],
     calculatorKey: "tenda",
     sortOrder: 2,
   },
@@ -139,11 +106,7 @@ export const FACILITIES = [
     price: 10000,
     priceLabel: "/ malam (per unit)",
     description: "Alas tidur hangat dan nyaman untuk berkemah.",
-    images: [
-      img(ILU.matras, "Ilustrasi matras camping", true),
-      img(ILU.tendaMalam, "Ilustrasi tenda dengan matras", true),
-      img(ILU.sleepingBag, "Ilustrasi sleeping bag", true),
-    ],
+    images: [],
     calculatorKey: "matras",
     sortOrder: 3,
   },
@@ -155,11 +118,7 @@ export const FACILITIES = [
     priceLabel: "/ malam (per unit)",
     description:
       "Kantong tidur hangat untuk menghadapi sejuknya udara perbukitan.",
-    images: [
-      img(ILU.sleepingBag, "Ilustrasi sleeping bag", true),
-      img(ILU.tendaMalam, "Ilustrasi tenda saat malam", true),
-      img(ILU.matras, "Ilustrasi matras camping", true),
-    ],
+    images: [],
     calculatorKey: "sleepingBag",
     sortOrder: 4,
   },
@@ -171,11 +130,7 @@ export const FACILITIES = [
     priceLabel: "(2 putaran)",
     description:
       "Rasakan sensasi berkendara ATV menaklukkan lintasan seru di Bukit Domba Kuring.",
-    images: [
-      img(ILU.atv, "Ilustrasi berkendara ATV di perbukitan", true),
-      img(IMG.tiket, "Stasiun ATV dan area tiket masuk Bukit Domba Kuring"),
-      img(ILU.atvTrail, "Ilustrasi lintasan ATV", true),
-    ],
+    images: [img(IMG.tiket, "Stasiun ATV dan area tiket masuk Bukit Domba Kuring")],
     calculatorKey: "atv",
     sortOrder: 5,
   },
@@ -188,27 +143,9 @@ export const FACILITIES = [
     description: "Segarkan diri bermain air bersama keluarga dan teman.",
     images: [
       img(IMG.kolam, "Kolam renang Bukit Domba Kuring dengan perosotan anak"),
-      img(ILU.kolam, "Ilustrasi kolam renang keluarga", true),
-      img(ILU.bukitSiang, "Ilustrasi perbukitan di siang hari", true),
     ],
     calculatorKey: "kolam",
     sortOrder: 6,
-  },
-  {
-    id: "petik-labu-siam",
-    name: "Petik Labu Siam",
-    category: "Petualangan",
-    price: 10000,
-    priceLabel: "/ kg",
-    description:
-      "Pengalaman wisata edukasi memetik labu siam langsung dari kebun.",
-    images: [
-      img(ILU.labuSiam, "Ilustrasi kebun labu siam", true),
-      img(ILU.labuPetik, "Ilustrasi memetik labu siam", true),
-      img(ILU.bukitSiang, "Ilustrasi perbukitan di siang hari", true),
-    ],
-    calculatorKey: "labu",
-    sortOrder: 7,
   },
   {
     id: "gazebo",
@@ -221,8 +158,19 @@ export const FACILITIES = [
     images: [
       img(IMG.gazebo1, "Gazebo Bukit Domba Kuring di antara pohon pinus"),
       img(IMG.gazebo2, "Deretan gazebo Bukit Domba Kuring"),
-      img(ILU.bukitSiang, "Ilustrasi perbukitan di siang hari", true),
     ],
+    calculatorKey: null,
+    sortOrder: 7,
+  },
+  {
+    id: "cafe-pinus",
+    name: "Cafe Pinus",
+    category: "Santai",
+    price: null,
+    priceLabel: "Tersedia di lokasi",
+    description:
+      "Nikmati kopi dan camilan hangat sambil bersantai di antara pohon pinus Bukit Domba Kuring.",
+    images: [img(IMG.cafe, "Cafe Pinus Bukit Domba Kuring")],
     calculatorKey: null,
     sortOrder: 8,
   },
@@ -233,10 +181,7 @@ export const FACILITIES = [
     price: 2000,
     priceLabel: "/ motor",
     description: "Area parkir kendaraan roda dua.",
-    images: [
-      img(ILU.parkirMotor, "Ilustrasi area parkir motor", true),
-      img(ILU.gerbang, "Ilustrasi gerbang tiket masuk", true),
-    ],
+    images: [],
     calculatorKey: "parkirMotor",
     sortOrder: 9,
   },
@@ -247,10 +192,7 @@ export const FACILITIES = [
     price: 5000,
     priceLabel: "/ mobil",
     description: "Area parkir kendaraan roda empat.",
-    images: [
-      img(ILU.parkirMobil, "Ilustrasi area parkir mobil", true),
-      img(ILU.gerbang, "Ilustrasi gerbang tiket masuk", true),
-    ],
+    images: [],
     calculatorKey: "parkirMobil",
     sortOrder: 10,
   },
@@ -261,10 +203,7 @@ export const FACILITIES = [
     price: null,
     priceLabel: "Hubungi pengelola via WA",
     description: "Pilihan menginap lebih nyaman untuk keluarga atau rombongan.",
-    images: [
-      img(ILU.villa, "Ilustrasi villa di perbukitan", true),
-      img(ILU.bukitSiang, "Ilustrasi perbukitan di siang hari", true),
-    ],
+    images: [],
     calculatorKey: null,
     sortOrder: 11,
   },
@@ -275,10 +214,7 @@ export const FACILITIES = [
     price: null,
     priceLabel: "Hubungi pengelola via WA",
     description: "Jelajah perbukitan dengan kendaraan Jeep.",
-    images: [
-      img(ILU.jeep, "Ilustrasi Jeep di perbukitan", true),
-      img(ILU.jeepTrail, "Ilustrasi lintasan Jeep", true),
-    ],
+    images: [],
     calculatorKey: null,
     sortOrder: 12,
   },
@@ -293,7 +229,6 @@ export const FACILITIES = [
     images: [
       img(IMG.musholla, "Mushola Bukit Domba Kuring"),
       img(IMG.toilet, "Toilet Bukit Domba Kuring"),
-      img(ILU.fasilitasUmum, "Ilustrasi fasilitas umum mushola dan toilet", true),
     ],
     calculatorKey: null,
     sortOrder: 13,
@@ -342,13 +277,6 @@ export const CALCULATOR_ITEMS = [
     unit: "/ orang",
     price: 10000,
     description: "Tiket masuk kolam",
-  },
-  {
-    key: "labu",
-    label: "Petik Labu Siam",
-    unit: "/ kg",
-    price: 10000,
-    description: "Hasil petikan dibawa pulang",
   },
   {
     key: "parkirMotor",
@@ -419,7 +347,7 @@ export const STORIES = [
     headline: "Kebanggaan budaya Sunda",
     content:
       "Atraksi adu domba yang menjadi kebanggaan budaya lokal di perbukitan Tanjungkerta.",
-    image: img(ILU.domba, "Ilustrasi atraksi adu domba khas Sunda", true),
+    image: null,
   },
   {
     id: "petualangan",
@@ -427,7 +355,7 @@ export const STORIES = [
     tabTitle: "Petualangan",
     headline: "Adrenalin di setiap tikungan",
     content:
-      "Sensasi berkendara ATV, bermain di kolam renang, dan wisata petik labu siam bersama keluarga.",
+      "Sensasi berkendara ATV dan bermain di kolam renang bersama keluarga.",
     image: img(IMG.tiket, "Stasiun ATV di Bukit Domba Kuring"),
   },
   {
@@ -459,10 +387,7 @@ export const CULTURE_HIGHLIGHT = {
   ctaLabel: "Tanya Jadwal via WhatsApp",
   whatsappMessage:
     "Halo Bukit Domba Kuring, saya ingin menanyakan jadwal atraksi adu domba terbaru.",
-  images: [
-    img(ILU.domba, "Ilustrasi dua domba adu beradu tanduk", true),
-    img(ILU.dombaDua, "Ilustrasi suasana atraksi adu domba", true),
-  ],
+  images: [],
 };
 
 export const BOOKING_STEPS = [

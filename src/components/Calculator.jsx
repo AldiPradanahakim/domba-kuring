@@ -83,7 +83,7 @@ export default function Calculator({ preset, presetToken }) {
     <section
       id="kalkulator"
       aria-labelledby="kalkulator-title"
-      className="relative bg-paper-light py-20 sm:py-24"
+      className="relative bg-paper-dark py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="max-w-2xl">
@@ -99,7 +99,7 @@ export default function Calculator({ preset, presetToken }) {
 
         <div className="mt-9 grid items-start gap-6 lg:grid-cols-[1.45fr_0.9fr]">
           <Reveal delay={0.05}>
-            <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-paper shadow-card">
+            <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-paper-light shadow-card">
               <ul className="divide-y divide-charcoal/10">
                 {CALCULATOR_ITEMS.map((item) => {
                   const qty = quantities[item.key] ?? 0;
@@ -164,7 +164,7 @@ export default function Calculator({ preset, presetToken }) {
                     maxLength={60}
                     autoComplete="name"
                     placeholder="Contoh: Asep"
-                    className="mt-2 w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-2.5 text-sm outline-none transition-colors focus:border-brick"
+                    className="mt-2 w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-2.5 text-sm outline-none transition-colors focus:border-leaf"
                   />
                 </label>
                 <label className="block">
@@ -176,7 +176,7 @@ export default function Calculator({ preset, presetToken }) {
                     type="date"
                     value={date}
                     onChange={(event) => setDate(event.target.value)}
-                    className="mt-2 w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-2.5 text-sm outline-none transition-colors focus:border-brick"
+                    className="mt-2 w-full rounded-xl border-2 border-charcoal/15 bg-paper px-4 py-2.5 text-sm outline-none transition-colors focus:border-leaf"
                   />
                 </label>
               </div>
@@ -196,7 +196,7 @@ export default function Calculator({ preset, presetToken }) {
             >
               <div className="flex items-center justify-between gap-3">
                 <h3 className="flex items-center gap-2 font-heading text-lg font-extrabold">
-                  <ReceiptText size={20} aria-hidden="true" className="text-turmeric" />
+                  <ReceiptText size={20} aria-hidden="true" className="text-turmeric-light" />
                   Rincian pesanan
                 </h3>
                 {totalQty > 0 && (
@@ -214,7 +214,7 @@ export default function Calculator({ preset, presetToken }) {
               <div className="mt-4 min-h-[7.5rem] rounded-2xl bg-paper/5 p-4">
                 {selectedItems.length === 0 ? (
                   <p className="text-sm leading-relaxed text-paper/60">
-                    Belum ada item dipilih. Tekan tombol <span className="font-semibold text-turmeric">+</span> pada
+                    Belum ada item dipilih. Tekan tombol <span className="font-semibold text-turmeric-light">+</span> pada
                     daftar atau pilih paket di atas.
                   </p>
                 ) : (
@@ -223,7 +223,7 @@ export default function Calculator({ preset, presetToken }) {
                       <li key={item.key} className="flex items-start justify-between gap-3 text-sm">
                         <span className="text-paper/80">
                           {item.label}{" "}
-                          <span className="font-semibold text-turmeric">x{item.qty}</span>
+                          <span className="font-semibold text-turmeric-light">x{item.qty}</span>
                         </span>
                         <span className="shrink-0 font-heading font-bold tabular-nums">
                           {formatRupiah(item.subtotal)}
@@ -236,10 +236,10 @@ export default function Calculator({ preset, presetToken }) {
 
               <div className="mt-5 flex items-end justify-between gap-3 border-t border-dashed border-paper/25 pt-4">
                 <div>
-                  <p className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-paper/60">
+                  <p className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-turmeric-light/80">
                     Estimasi total
                   </p>
-                  <p className="font-heading text-3xl font-extrabold tracking-tight text-turmeric sm:text-4xl">
+                  <p className="font-heading text-3xl font-extrabold tracking-tight text-turmeric-light sm:text-4xl">
                     {formatRupiah(total)}
                   </p>
                 </div>

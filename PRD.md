@@ -16,10 +16,10 @@ Bertindaklah sebagai Senior Frontend Engineer & UI/UX Designer. Bangun website l
 
 ## 2. Konfigurasi Link & Kontak (`src/data/wisataData.js`)
 Gunakan konstanta berikut di bagian paling atas file data:
-- `GOOGLE_MAPS_URL = "https://maps.app.goo.gl/czQAjLgKYwnssT977"`
-- `INSTAGRAM_URL = "https://www.instagram.com/bukitdombakuring?avpt=cmFqYnl1NjR0eDVo"`
+- `GOOGLE_MAPS_URL = "https://www.google.com/maps/place/Bukit+Domba+Kuring/@-6.7515808,107.9208054,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhDmZhNsGuctyzXqnxcpc0gk!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FALf8eb63lJXLa2nO2ms4cNAZwfupZGFn6OGm0zD5ZDhVAXhqYYzAjqi6Yc1HywPPoIjZLhYCqdtlpFvkRnNM7uJ3RSpiao-RkoGDZfvxem8TN2c4gRwmp7WOGGbaVs387sGGLJskjVq-5H5CD2I%3Dw203-h152-k-no!7i4000!8i3000!4m9!3m8!1s0x2e69292fc1cab177:0xabf656c68f35cd46!8m2!3d-6.7515808!4d107.9208054!10e5!14m1!1BCgIgAQ!16s%2Fg%2F11vjb0rj8c?hl=id&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"`
+- `INSTAGRAM_URL = "https://www.instagram.com/bukitdombakuring"`
 - `TIKTOK_URL = "https://www.tiktok.com/@bukitdombakuring?_r=1&_t=ZS-9CcutnJ1hpu"`
-- `WHATSAPP_NUMBER = ""` *(kosongkan dulu sementara — jika masih kosong, tombol WhatsApp menampilkan toast/alert halus: "Nomor WhatsApp pengelola segera tersedia. Sementara bisa DM Instagram/TikTok kami." dan tidak membuka link rusak)*.
+- `WHATSAPP_NUMBER = "6282319377193"` *(jika dikosongkan lewat admin, tombol WhatsApp menampilkan toast/alert halus: "Nomor WhatsApp pengelola segera tersedia. Sementara bisa DM Instagram/TikTok kami." dan tidak membuka link rusak)*.
 
 ---
 

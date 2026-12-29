@@ -38,8 +38,8 @@ export default function Packages({ onSelectPackage }) {
                 whileHover={prefersReduced ? undefined : { y: -5 }}
                 transition={{ type: "spring", stiffness: 320, damping: 24 }}
                 className={`relative flex h-full flex-col rounded-[1.75rem] border p-6 shadow-card sm:p-7 ${
-                  pkg.popular
-                    ? "border-charcoal bg-charcoal text-paper"
+                    pkg.popular
+                    ? "border-leaf-dark bg-leaf-dark text-paper"
                     : "border-charcoal/10 bg-paper-light text-charcoal"
                 }`}
               >
@@ -68,7 +68,7 @@ export default function Packages({ onSelectPackage }) {
                 >
                   <span
                     className={`font-heading text-3xl font-extrabold tracking-tight sm:text-4xl ${
-                      pkg.popular ? "text-turmeric" : "text-brick"
+                      pkg.popular ? "text-turmeric-light" : "text-leaf"
                     }`}
                   >
                     {formatRupiah(pkg.totalPrice)}
@@ -87,7 +87,7 @@ export default function Packages({ onSelectPackage }) {
                     <li key={item} className="flex items-start gap-2.5 text-sm">
                       <span
                         className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                          pkg.popular ? "bg-turmeric text-charcoal" : "bg-leaf/15 text-leaf"
+                          pkg.popular ? "bg-turmeric-light text-charcoal" : "bg-leaf/15 text-leaf"
                         }`}
                       >
                         <Check size={12} aria-hidden="true" strokeWidth={3} />

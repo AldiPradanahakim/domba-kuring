@@ -38,7 +38,7 @@ export default function LandingPage() {
 
       <Navbar />
 
-      <main className="min-h-screen paper-texture">
+      <main className="min-h-screen">
         <Hero />
         <Stories />
         <CultureHighlight />

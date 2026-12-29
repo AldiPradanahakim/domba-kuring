@@ -3,16 +3,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import FacilityModal from "./FacilityModal.jsx";
+import PhotoPlaceholder from "./PhotoPlaceholder.jsx";
 import { useSiteData } from "../context/SiteDataContext.jsx";
 import { CATEGORIES, formatRupiah } from "../data/wisataData.js";
-
-const FEATURED_IDS = new Set([
-  "camping-ground",
-  "kolam-renang",
-  "sewa-atv",
-  "gazebo",
-  "mushola-toilet",
-]);
 
 function priceLabel(facility) {
   return facility.price != null
@@ -21,7 +14,6 @@ function priceLabel(facility) {
 }
 
 function FacilityCard({ facility, onOpen }) {
-  const featured = FEATURED_IDS.has(facility.id);
   const cover = facility.images?.[0];
 
   return (
@@ -31,9 +23,7 @@ function FacilityCard({ facility, onOpen }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className={`group relative flex flex-col overflow-hidden rounded-3xl border border-charcoal/10 bg-paper-light shadow-card ${
-        featured ? "sm:col-span-2" : ""
-      }`}
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-charcoal/10 bg-paper-light shadow-card"
     >
       <button
         type="button"
@@ -41,17 +31,16 @@ function FacilityCard({ facility, onOpen }) {
         className="relative block w-full overflow-hidden text-left"
         aria-label={`Lihat detail ${facility.name}`}
       >
-        <div className={`relative overflow-hidden bg-charcoal/5 ${featured ? "aspect-[16/9] sm:aspect-[2/1]" : "aspect-[16/10]"}`}>
-          <img
-            src={cover?.src}
-            alt={cover?.alt ?? facility.name}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-          {cover?.illustration && (
-            <span className="absolute left-3 top-3 rounded-full bg-charcoal/80 px-2.5 py-1 font-heading text-[9px] font-bold uppercase tracking-widest text-paper backdrop-blur-sm">
-              Ilustrasi
-            </span>
+        <div className="relative aspect-[16/10] overflow-hidden bg-paper-dark">
+          {cover?.src ? (
+            <img
+              src={cover.src}
+              alt={cover.alt ?? facility.name}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          ) : (
+            <PhotoPlaceholder className="h-full w-full" />
           )}
           <span className="absolute right-3 top-3 rounded-full bg-paper/90 px-2.5 py-1 font-heading text-[10px] font-bold uppercase tracking-wider text-charcoal shadow-sm">
             {facility.category}
@@ -61,11 +50,11 @@ function FacilityCard({ facility, onOpen }) {
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className={`font-heading font-extrabold leading-tight tracking-tight ${featured ? "text-xl sm:text-2xl" : "text-lg"}`}>
+          <h3 className="font-heading text-lg font-extrabold leading-tight tracking-tight">
             {facility.name}
           </h3>
           <div className="shrink-0 text-right">
-            <p className="font-heading text-base font-extrabold text-brick sm:text-lg">
+            <p className="font-heading text-base font-extrabold text-leaf sm:text-lg">
               {priceLabel(facility)}
             </p>
             {facility.price != null && (
@@ -80,14 +69,16 @@ function FacilityCard({ facility, onOpen }) {
           {facility.description}
         </p>
 
-        <button
-          type="button"
-          onClick={() => onOpen(facility)}
-          className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full border-2 border-charcoal/80 px-4 py-1.5 font-heading text-xs font-bold text-charcoal transition-colors hover:bg-charcoal hover:text-paper"
-        >
-          Lihat Detail
-          <ArrowUpRight size={14} aria-hidden="true" />
-        </button>
+        <div className="mt-auto pt-4">
+          <button
+            type="button"
+            onClick={() => onOpen(facility)}
+            className="inline-flex items-center gap-1.5 self-start rounded-full border-2 border-charcoal/80 px-4 py-1.5 font-heading text-xs font-bold text-charcoal transition-colors hover:bg-charcoal hover:text-paper"
+          >
+            Lihat Detail
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </motion.article>
   );
@@ -109,7 +100,7 @@ export default function Facilities() {
     <section
       id="fasilitas"
       aria-labelledby="fasilitas-title"
-      className="relative bg-paper-light py-20 sm:py-24"
+      className="relative bg-paper py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="max-w-2xl">
@@ -127,7 +118,7 @@ export default function Facilities() {
           <div
             role="tablist"
             aria-label="Filter kategori fasilitas"
-            className="flex flex-wrap gap-1.5 rounded-2xl border border-charcoal/10 bg-paper p-1.5 shadow-card sm:inline-flex"
+            className="flex flex-wrap gap-1.5 rounded-2xl border border-charcoal/10 bg-paper-light p-1.5 shadow-card sm:inline-flex"
           >
             {CATEGORIES.map((item) => {
               const isActive = category === item;
@@ -139,18 +130,18 @@ export default function Facilities() {
                   aria-selected={isActive}
                   onClick={() => setCategory(item)}
                   className={`relative rounded-xl px-4 py-2 font-heading text-sm font-bold transition-colors ${
-                    isActive ? "text-paper" : "text-charcoal hover:bg-charcoal/5"
+                    isActive ? "text-white" : "text-charcoal hover:bg-charcoal/5"
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="facility-filter-pill"
-                      className="absolute inset-0 rounded-xl bg-brick"
+                      className="absolute inset-0 rounded-xl bg-charcoal-soft"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">
-                    {isActive && <Check size={14} aria-hidden="true" className="text-turmeric" />}
+                    {isActive && <Check size={14} aria-hidden="true" className="text-turmeric-light" />}
                     {item}
                   </span>
                 </button>
@@ -161,7 +152,7 @@ export default function Facilities() {
 
         <motion.div
           layout
-          className="mt-8 grid auto-rows-auto grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-8 grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {visible.map((facility) => (
@@ -175,7 +166,7 @@ export default function Facilities() {
         </motion.div>
 
         {visible.length === 0 && (
-          <p className="mt-10 rounded-2xl bg-paper p-6 text-center text-charcoal-muted">
+          <p className="mt-10 rounded-2xl bg-paper-light p-6 text-center text-charcoal-muted">
             Belum ada fasilitas di kategori ini.
           </p>
         )}

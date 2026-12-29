@@ -32,13 +32,13 @@ function Fireflies() {
       {particles.map((particle, index) => (
         <motion.span
           key={index}
-          className="absolute rounded-full bg-turmeric"
+          className="absolute rounded-full bg-turmeric-light"
           style={{
             left: particle.left,
             top: particle.top,
             width: particle.size,
             height: particle.size,
-            boxShadow: "0 0 12px 4px rgba(233,168,32,0.65)",
+            boxShadow: "0 0 12px 4px rgba(255,199,107,0.55)",
           }}
           animate={{
             y: [0, -26, -8, -34, 0],
@@ -78,7 +78,7 @@ function ActivitiesMarquee() {
             aria-hidden={index >= ACTIVITIES.length}
           >
             {activity}
-            <span className="text-brick" aria-hidden="true">
+            <span className="text-charcoal" aria-hidden="true">
               &#10022;
             </span>
           </span>
@@ -113,7 +113,7 @@ export default function Hero() {
       id="beranda"
       ref={sectionRef}
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden bg-charcoal"
+      className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden bg-[#07141E]"
     >
       <motion.div
         aria-hidden="true"
@@ -130,11 +130,11 @@ export default function Hero() {
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-charcoal/85 via-charcoal/60 to-charcoal/90"
+        className="absolute inset-0 -z-10 bg-gradient-to-b from-[#07141E]/80 via-[#07141E]/35 to-charcoal/95"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(30,27,22,0.7)_100%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(7,20,30,0.75)_100%)]"
       />
       <Fireflies />
 
@@ -145,23 +145,23 @@ export default function Hero() {
           transition={{ duration: prefersReduced ? 0.1 : 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
           className="max-w-3xl"
         >
-          <p className="inline-flex items-center gap-2 rounded-full border border-turmeric/40 bg-charcoal/40 px-4 py-1.5 font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-turmeric backdrop-blur-sm sm:text-xs">
+          <p className="inline-flex items-center gap-2 rounded-full border border-turmeric/50 bg-[#07141E]/50 px-4 py-1.5 font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-turmeric-light backdrop-blur-sm sm:text-xs">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-turmeric" />
             {HERO_CONTENT.eyebrow}
           </p>
 
           <h1
             id="hero-title"
-            className="mt-5 font-heading text-4xl font-extrabold leading-[1.02] tracking-tight text-paper sm:text-5xl lg:text-6xl xl:text-[4.25rem]"
+            className="mt-5 font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl xl:text-[4.25rem]"
           >
             Wilujeng Sumping di{" "}
-            <span className="text-turmeric">Bukit Domba Kuring</span>
+            <span className="text-turmeric-light">Bukit Domba Kuring</span>
           </h1>
 
           <p className="mt-5 max-w-xl font-heading text-lg font-semibold leading-snug text-paper/95 sm:text-xl lg:text-2xl">
             {HERO_CONTENT.subtitle}
           </p>
-          <p className="mt-3 max-w-lg text-sm leading-relaxed text-paper/75 sm:text-base">
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
             {HERO_CONTENT.description}
           </p>
 
@@ -176,7 +176,7 @@ export default function Hero() {
             <TapButton
               type="button"
               onClick={() => scrollTo("#fasilitas")}
-              className="btn w-full border-2 border-paper/70 text-paper hover:bg-paper hover:text-charcoal sm:w-auto"
+              className="btn w-full border-2 border-white/70 text-white hover:bg-white hover:text-charcoal sm:w-auto"
             >
               {HERO_CONTENT.secondaryCta.label}
             </TapButton>

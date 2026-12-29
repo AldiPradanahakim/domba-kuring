@@ -46,11 +46,11 @@ export default function AdminDashboard() {
               aria-hidden="true"
               width="44"
               height="44"
-              className="rounded-full bg-paper-light object-contain p-1"
+              className="object-contain"
               style={{ width: 44, height: 44 }}
             />
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-brick">
+              <p className="hidden items-center gap-1.5 font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-leaf sm:flex">
                 <LayoutDashboard size={13} aria-hidden="true" />
                 Panel Pengelola
               </p>
@@ -63,12 +63,13 @@ export default function AdminDashboard() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/"
-              className="hidden items-center gap-1.5 rounded-full border-2 border-charcoal/15 px-4 py-2 font-heading text-xs font-bold text-charcoal transition-colors hover:bg-charcoal hover:text-paper sm:inline-flex"
+              aria-label="Lihat Situs"
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-charcoal/15 px-3 py-2 font-heading text-xs font-bold text-charcoal transition-colors hover:bg-charcoal hover:text-paper sm:px-4"
             >
               <ExternalLink size={14} aria-hidden="true" />
-              Lihat Situs
+              <span className="hidden sm:inline">Lihat Situs</span>
             </Link>
-            <TapButton type="button" onClick={handleLogout} className="btn bg-charcoal text-paper hover:bg-charcoal-soft !px-4 !py-2.5 text-xs">
+            <TapButton type="button" onClick={handleLogout} className="btn bg-charcoal text-paper hover:bg-charcoal-soft !px-3 !py-2.5 text-xs sm:!px-4">
               <LogOut size={15} aria-hidden="true" />
               Logout
             </TapButton>
@@ -82,8 +83,8 @@ export default function AdminDashboard() {
             <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
               Dashboard Admin
             </h1>
-            <p className="mt-1 text-sm text-charcoal-muted">
-              Masuk sebagai <span className="font-semibold text-charcoal">{user?.email}</span>
+            <p className="mt-1 break-words text-sm text-charcoal-muted">
+              Masuk sebagai <span className="font-semibold text-charcoal break-all">{user?.email}</span>
             </p>
           </div>
         </div>
@@ -91,7 +92,7 @@ export default function AdminDashboard() {
         <div
           role="tablist"
           aria-label="Menu pengelolaan"
-          className="mt-6 flex gap-2 overflow-x-auto rounded-2xl border border-charcoal/10 bg-paper-light p-1.5 shadow-card"
+          className="-mx-1 mt-6 flex gap-2 overflow-x-auto rounded-2xl border border-charcoal/10 bg-paper-light p-1.5 px-1 shadow-card sm:mx-0"
         >
           {TABS.map(({ id, label, Icon }) => {
             const isActive = activeTab === id;
@@ -104,7 +105,7 @@ export default function AdminDashboard() {
                 aria-selected={isActive}
                 aria-controls={`admin-panel-${id}`}
                 onClick={() => setActiveTab(id)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 font-heading text-sm font-bold transition-colors ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 font-heading text-sm font-bold transition-colors ${
                   isActive ? "bg-charcoal text-paper" : "text-charcoal hover:bg-charcoal/5"
                 }`}
               >
@@ -125,7 +126,7 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-center rounded-[1.5rem] bg-paper-light p-10 shadow-card">
               <span
                 aria-hidden="true"
-                className="h-9 w-9 animate-spin rounded-full border-4 border-charcoal/15 border-t-brick"
+                className="h-9 w-9 animate-spin rounded-full border-4 border-charcoal/15 border-t-leaf"
               />
               <span className="sr-only">Memuat data admin...</span>
             </div>

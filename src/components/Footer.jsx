@@ -33,15 +33,14 @@ export default function Footer() {
   const hoursNote = openHoursParts?.note ?? "";
 
   return (
-    <footer className="relative overflow-hidden bg-charcoal text-paper">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 paper-texture opacity-60" />
+    <footer className="relative overflow-hidden bg-charcoal-soft text-paper">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-20 -top-16 h-64 w-64 rounded-full bg-leaf/20 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-brick/20 blur-3xl"
+        className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-leaf-light/15 blur-3xl"
       />
 
       <div className="relative mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-16">
@@ -54,11 +53,11 @@ export default function Footer() {
                 aria-hidden="true"
                 width="52"
                 height="52"
-                className="rounded-full bg-paper p-1 object-contain"
+                className="rounded-full bg-paper-light p-1 object-contain shadow-card"
                 style={{ width: 52, height: 52 }}
               />
               <p className="font-heading text-xl font-extrabold tracking-tight">
-                Bukit Domba <span className="text-turmeric">Kuring</span>
+                Bukit Domba <span className="text-turmeric-light">Kuring</span>
               </p>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper/70">
@@ -85,7 +84,7 @@ export default function Footer() {
                   href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn border-2 border-paper/25 text-paper hover:bg-paper hover:text-charcoal !px-5 !py-2.5"
+                  className="btn border-2 border-paper/25 text-paper hover:border-turmeric-light hover:text-turmeric-light !px-5 !py-2.5"
                 >
                   <Instagram size={17} aria-hidden="true" />
                   Instagram
@@ -97,7 +96,7 @@ export default function Footer() {
                   href={tiktokUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn border-2 border-paper/25 text-paper hover:bg-paper hover:text-charcoal !px-5 !py-2.5"
+                  className="btn border-2 border-paper/25 text-paper hover:border-turmeric-light hover:text-turmeric-light !px-5 !py-2.5"
                 >
                   <TikTokIcon size={17} />
                   TikTok
@@ -107,7 +106,7 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Navigasi footer">
-            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-turmeric">
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-turmeric-light">
               Jelajahi
             </p>
             <ul className="mt-4 flex flex-col gap-2.5">
@@ -115,7 +114,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="text-sm text-paper/75 transition-colors hover:text-turmeric"
+                    className="text-sm text-paper/75 transition-colors hover:text-turmeric-light"
                   >
                     {link.label}
                   </a>
@@ -124,7 +123,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#kalkulator"
-                  className="text-sm text-paper/75 transition-colors hover:text-turmeric"
+                  className="text-sm text-paper/75 transition-colors hover:text-turmeric-light"
                 >
                   Hitung Biaya
                 </a>
@@ -133,7 +132,7 @@ export default function Footer() {
           </nav>
 
           <div>
-            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-turmeric">
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-turmeric-light">
               Kunjungi
             </p>
             <p className="mt-4 text-sm leading-relaxed text-paper/75">
@@ -153,7 +152,7 @@ export default function Footer() {
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 font-heading text-sm font-bold text-turmeric hover:underline"
+                className="mt-4 inline-flex items-center gap-1.5 font-heading text-sm font-bold text-turmeric-light hover:underline"
               >
                 <MapPin size={16} aria-hidden="true" />
                 Buka di Google Maps

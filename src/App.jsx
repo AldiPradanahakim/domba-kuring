@@ -15,7 +15,7 @@ function RouteFallback() {
     <div className="flex min-h-screen items-center justify-center bg-paper paper-texture px-6">
       <span
         aria-hidden="true"
-        className="h-10 w-10 animate-spin rounded-full border-4 border-charcoal/15 border-t-brick"
+        className="h-10 w-10 animate-spin rounded-full border-4 border-charcoal/15 border-t-leaf"
       />
       <span className="sr-only">Memuat halaman...</span>
     </div>
